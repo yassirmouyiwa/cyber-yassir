@@ -1,0 +1,43 @@
+---
+/**
+ * Callout — bloc encadré typé pour structurer les rapports.
+ * 4 types métier : finding | note | defense | detection.
+ * Le "type" pilote la couleur du filet gauche + l'icône + le label eyebrow.
+ * Utilisation en MDX : <Callout type="finding" title="RCE via Bash 4.3">…</Callout>
+ */
+type CalloutType = 'finding' | 'note' | 'defense' | 'detection';
+
+interface Props {
+  type?: CalloutType;
+  title?: string;
+  class?: string;
+}
+
+const { type = 'note', title, class: className = '' } = Astro.props;
+
+const styleMap: Record<CalloutType, { border: string; label: string; color: string }> = {
+  finding:   { border: 'border-l-danger',  label: 'Finding',   color: 'text-danger' },
+  note:      { border: 'border-l-accent',  label: 'Note',      color: 'text-accent' },
+  defense:   { border: 'border-l-success', label: 'Défense',   color: 'text-success' },
+  detection: { border: 'border-l-warning', label: 'Détection', color: 'text-warning' },
+};
+
+const s = styleMap[type];
+---
+
+<aside
+  class:list={[
+    'not-prose my-6 rounded-card border border-border bg-surface pl-5 pr-5 py-4 border-l-2',
+    s.border,
+    className,
+  ]}
+  role="note"
+>
+  <div class:list={['eyebrow mb-1', s.color]}>{s.label}</div>
+  {title && (
+    <p class="font-serif text-lg leading-snug text-text mb-1">{title}</p>
+  )}
+  <div class="text-text-muted text-[0.95rem] leading-relaxed [&>p]:m-0 [&>p+p]:mt-2 [&_code]:bg-bg [&_code]:border [&_code]:border-border [&_code]:rounded-sm [&_code]:px-1">
+    <slot />
+  </div>
+</aside>

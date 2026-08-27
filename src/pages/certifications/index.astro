@@ -1,0 +1,94 @@
+---
+/**
+ * /certifications — timeline verticale.
+ * Ordre : Obtenue (date desc) → En cours → Visée.
+ * "En cours" est assumé visuellement (badge accent), jamais comme un manque.
+ */
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Badge from '../../components/Badge.astro';
+import EmptyState from '../../components/EmptyState.astro';
+import { formatDate } from '../../lib/format-date.ts';
+
+const items = await getCollection('certifications');
+
+const order = { Obtenue: 0, 'En cours': 1, Visée: 2 } as const;
+type CertStatus = keyof typeof order;
+
+const sorted = items.sort((a, b) => {
+  const s = order[a.data.status as CertStatus] - order[b.data.status as CertStatus];
+  if (s !== 0) return s;
+  return b.data.date.getTime() - a.data.date.getTime();
+});
+
+const toneMap: Record<CertStatus, 'success' | 'accent' | 'muted'> = {
+  Obtenue: 'success',
+  'En cours': 'accent',
+  Visée: 'muted',
+};
+---
+
+<BaseLayout
+  title="Certifications"
+  description="Certifications obtenues, en cours et visées."
+>
+  <section class="container-page pt-20 pb-24">
+    <p class="eyebrow mb-6">Preuves</p>
+    <h1 class="display text-4xl md:text-6xl mb-12">Certifications</h1>
+
+    {sorted.length > 0 ? (
+      <ol class="relative border-l border-border list-none p-0 ml-2 space-y-8 max-w-2xl">
+        {sorted.map((c) => {
+          const tone = toneMap[c.data.status as CertStatus];
+          return (
+            <li class="pl-6 relative">
+              <span
+                aria-hidden="true"
+                class:list={[
+                  'absolute -left-[5px] top-2 h-2 w-2 rounded-full',
+                  tone === 'success' ? 'bg-success' : tone === 'accent' ? 'bg-accent' : 'bg-text-faint',
+                ]}
+              ></span>
+
+              <div class="flex flex-wrap items-center gap-2 mb-1 eyebrow">
+                <time datetime={formatDate(c.data.date, 'iso')}>
+                  {formatDate(c.data.date, 'long')}
+                </time>
+                <Badge tone={tone}>{c.data.status}</Badge>
+              </div>
+
+              <p class="font-serif text-xl text-text mb-1">{c.data.name}</p>
+              <p class="text-text-muted text-sm">
+                {c.data.issuer}
+                {c.data.credential_url && (
+                  <>
+                    {' · '}
+                    <a
+                      href={c.data.credential_url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      class="text-accent hover:underline"
+                    >
+                      credential ↗
+                    </a>
+                  </>
+                )}
+              </p>
+              {c.data.summary && (
+                <p class="text-text-muted text-sm mt-2 leading-relaxed max-w-xl">
+                  {c.data.summary}
+                </p>
+              )}
+            </li>
+          );
+        })}
+      </ol>
+    ) : (
+      <EmptyState
+        icon="shield"
+        title="Bientôt du concret ici."
+        description="Les certifications en cours seront listées dès qu'elles sont formellement engagées."
+      />
+    )}
+  </section>
+</BaseLayout>

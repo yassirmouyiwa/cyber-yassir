@@ -1,0 +1,44 @@
+---
+/**
+ * Badge difficulté — pastille couleur + libellé.
+ * 4 variantes visuelles : Easy (success), Medium (accent), Hard (warning), Insane (danger).
+ * Sert de "chip couleur" sur les WriteupCards (à gauche du titre).
+ */
+type Difficulty = 'Easy' | 'Medium' | 'Hard' | 'Insane';
+
+interface Props {
+  level: Difficulty;
+  variant?: 'chip' | 'dot';
+  class?: string;
+}
+
+const { level, variant = 'chip', class: className = '' } = Astro.props;
+
+const colorMap: Record<Difficulty, { bg: string; text: string; ring: string; dot: string }> = {
+  Easy:   { bg: 'bg-success/10',  text: 'text-success', ring: 'ring-success/30',  dot: 'bg-success' },
+  Medium: { bg: 'bg-accent-soft', text: 'text-accent',  ring: 'ring-accent/30',   dot: 'bg-accent' },
+  Hard:   { bg: 'bg-warning/10',  text: 'text-warning', ring: 'ring-warning/30',  dot: 'bg-warning' },
+  Insane: { bg: 'bg-danger/10',   text: 'text-danger',  ring: 'ring-danger/30',   dot: 'bg-danger' },
+};
+
+const c = colorMap[level];
+---
+
+{variant === 'chip' ? (
+  <span
+    class:list={[
+      'inline-flex items-center gap-1.5 rounded-sm border border-transparent px-2 py-0.5 font-mono text-[0.7rem] uppercase tracking-wider leading-none ring-1',
+      c.bg, c.text, c.ring,
+      className,
+    ]}
+  >
+    <span class:list={['h-1.5 w-1.5 rounded-full', c.dot]} aria-hidden="true"></span>
+    {level}
+  </span>
+) : (
+  <span
+    class:list={['inline-block h-2 w-2 rounded-full', c.dot, className]}
+    aria-label={`Difficulté ${level}`}
+    title={`Difficulté ${level}`}
+  ></span>
+)}

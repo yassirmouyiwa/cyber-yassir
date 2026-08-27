@@ -1,0 +1,142 @@
+---
+/**
+ * Home — hero + spécialités + 3 derniers writeups + liens.
+ * Volontairement dense mais aérée : chaque bloc respire, aucune redondance.
+ */
+import { getCollection } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import WriteupCard from '../components/WriteupCard.astro';
+import EmptyState from '../components/EmptyState.astro';
+import SocialIcon from '../components/SocialIcon.astro';
+import { SITE } from '../config/site.ts';
+
+const all = await getCollection('writeups');
+const latest = all
+  .sort((a, b) => b.data.date.getTime() - a.data.date.getTime())
+  .slice(0, 3);
+---
+
+<BaseLayout>
+  {/* ─── HERO ────────────────────────────────────────────── */}
+  <section class="container-page pt-24 pb-20">
+    <div class="max-w-3xl">
+      <p class="eyebrow mb-6">Offensive security · {SITE.location}</p>
+      <h1 class="display text-5xl md:text-7xl mb-8 text-text">
+        {SITE.displayName}<span class="text-accent">.</span>
+      </h1>
+      <p class="text-lg md:text-xl text-text-muted leading-relaxed max-w-2xl mb-10">
+        {SITE.tagline}
+      </p>
+
+      <div class="flex flex-wrap gap-3">
+        <a
+          href="/writeups"
+          class="inline-flex items-center gap-2 px-4 py-2.5 rounded-sm bg-accent text-bg font-mono text-xs uppercase tracking-wider hover:opacity-90 transition-opacity"
+        >
+          Voir les writeups
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+        </a>
+        <a
+          href="/about"
+          class="inline-flex items-center gap-2 px-4 py-2.5 rounded-sm border border-border text-text-muted hover:text-text hover:border-border-strong font-mono text-xs uppercase tracking-wider transition-colors"
+        >
+          À propos
+        </a>
+      </div>
+    </div>
+  </section>
+
+  {/* ─── SPÉCIALITÉS ─────────────────────────────────────── */}
+  <section class="container-page py-16 border-t border-border">
+    <div class="flex items-baseline justify-between mb-10">
+      <h2 class="font-serif text-3xl md:text-4xl text-text">Spécialités</h2>
+      <span class="eyebrow hidden md:inline">Ce que je pratique</span>
+    </div>
+    <div class="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+      {SITE.specialities.map((s) => (
+        <article class="p-5 border border-border rounded-card bg-surface/40">
+          <h3 class="font-serif text-lg text-text mb-2">{s.title}</h3>
+          <p class="text-text-muted text-sm leading-relaxed">{s.description}</p>
+        </article>
+      ))}
+    </div>
+  </section>
+
+  {/* ─── DERNIERS WRITEUPS ───────────────────────────────── */}
+  <section class="container-page py-16 border-t border-border">
+    <div class="flex items-baseline justify-between mb-10">
+      <h2 class="font-serif text-3xl md:text-4xl text-text">Derniers writeups</h2>
+      <a
+        href="/writeups"
+        class="eyebrow hover:text-accent transition-colors"
+      >
+        Tout voir →
+      </a>
+    </div>
+
+    {latest.length > 0 ? (
+      <div class="grid gap-4">
+        {latest.map((w) => (
+          <WriteupCard
+            href={`/writeups/${w.id}/`}
+            title={w.data.title}
+            platform={w.data.platform}
+            difficulty={w.data.difficulty}
+            date={w.data.date}
+            summary={w.data.summary}
+            tags={w.data.tags}
+            status={w.data.status}
+            os={w.data.os}
+          />
+        ))}
+      </div>
+    ) : (
+      <EmptyState
+        icon="terminal"
+        title="Bientôt les premiers rapports."
+        description="Le premier writeup arrive. En attendant, la config est déjà en place — nouveaux rapports poussés en un git push."
+        ctaLabel="Comment j'écris ces rapports"
+        ctaHref="/about"
+      />
+    )}
+  </section>
+
+  {/* ─── LIENS SOCIAUX / CONTACT ──────────────────────────── */}
+  <section class="container-page py-16 border-t border-border">
+    <div class="grid gap-8 md:grid-cols-[1fr_auto] items-end">
+      <div class="max-w-xl">
+        <h2 class="font-serif text-2xl md:text-3xl text-text mb-3">
+          Envie d'échanger ?
+        </h2>
+        <p class="text-text-muted leading-relaxed">
+          Écris-moi pour un stage, une collaboration ou juste discuter d'un
+          challenge que tu bloques. Je réponds vite.
+        </p>
+      </div>
+      <ul class="flex flex-wrap gap-3 list-none p-0 m-0 justify-end">
+        {SITE.socials.map((s) => (
+          <li>
+            <a
+              href={s.href}
+              target="_blank"
+              rel="noopener noreferrer"
+              class="inline-flex items-center gap-2 px-3 py-2 rounded-sm border border-border font-mono text-xs uppercase tracking-wider text-text-muted hover:text-accent hover:border-border-strong transition-colors"
+            >
+              {s.icon && <SocialIcon icon={s.icon} size={14} />}
+              {s.label}
+              <span aria-hidden="true" class="text-text-faint">↗</span>
+            </a>
+          </li>
+        ))}
+        <li>
+          <a
+            href={`mailto:${SITE.email}`}
+            class="inline-flex items-center gap-2 px-3 py-2 rounded-sm border border-accent/40 font-mono text-xs uppercase tracking-wider text-accent hover:bg-accent-soft transition-colors"
+          >
+            Email
+          </a>
+        </li>
+      </ul>
+    </div>
+  </section>
+</BaseLayout>

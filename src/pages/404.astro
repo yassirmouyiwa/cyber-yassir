@@ -1,0 +1,37 @@
+---
+/**
+ * 404 — sobre, éditoriale, dans le même langage visuel que le reste.
+ * Pas d'illustration gratuite : chiffre serif énorme + phrase + retour.
+ */
+import BaseLayout from '../layouts/BaseLayout.astro';
+---
+
+<BaseLayout title="Introuvable" description="Cette page n'existe pas." noindex>
+  <section class="container-page py-32 text-center">
+    <p class="font-serif text-[8rem] md:text-[12rem] leading-none text-accent">
+      404
+    </p>
+    <p class="eyebrow mt-2">Not found</p>
+    <h1 class="font-serif text-3xl md:text-5xl mt-8 mb-4 text-text">
+      Cette page n'existe pas.
+    </h1>
+    <p class="text-text-muted max-w-md mx-auto leading-relaxed">
+      Peut-être un lien cassé, peut-être un ancien slug.
+      Retour à la maison ou à la liste des writeups.
+    </p>
+    <div class="mt-10 flex gap-3 justify-center">
+      <a
+        href="/"
+        class="inline-flex items-center gap-2 px-4 py-2.5 rounded-sm bg-accent text-bg font-mono text-xs uppercase tracking-wider hover:opacity-90 transition-opacity"
+      >
+        Accueil
+      </a>
+      <a
+        href="/writeups"
+        class="inline-flex items-center gap-2 px-4 py-2.5 rounded-sm border border-border text-text-muted hover:text-text hover:border-border-strong font-mono text-xs uppercase tracking-wider transition-colors"
+      >
+        Writeups
+      </a>
+    </div>
+  </section>
+</BaseLayout>

@@ -1,0 +1,84 @@
+---
+/**
+ * BaseLayout — shell racine unique.
+ *
+ * Charge les fonts @fontsource (build-time bundling par Vite → aucun appel Google Fonts),
+ * le CSS global, ViewTransitions, Nav, Footer.
+ *
+ * Slots :
+ *   - default          : contenu principal
+ *   - "header"         : injections dans <head> (ex : JSON-LD article)
+ *   - "before-footer"  : bandeau ou call-to-action juste avant le footer
+ *
+ * Les props sont passées telles quelles au composant <SEO />.
+ */
+
+// Fonts — bundlées, self-hostées.
+// On importe uniquement les poids réellement utilisés pour garder le bundle mince.
+import '@fontsource/newsreader/400.css';
+import '@fontsource/newsreader/500.css';
+import '@fontsource/newsreader/400-italic.css';
+import '@fontsource/hanken-grotesk/400.css';
+import '@fontsource/hanken-grotesk/500.css';
+import '@fontsource/hanken-grotesk/600.css';
+import '@fontsource/jetbrains-mono/400.css';
+import '@fontsource/jetbrains-mono/500.css';
+
+// Design system
+import '../styles/global.css';
+
+// View Transitions natives (Astro 5)
+import { ClientRouter } from 'astro:transitions';
+
+import SEO from '../components/SEO.astro';
+import Nav from '../components/Nav.astro';
+import Footer from '../components/Footer.astro';
+
+interface Props {
+  title?: string;
+  description?: string;
+  image?: string;
+  article?: {
+    publishedTime?: string;
+    modifiedTime?: string;
+    author?: string;
+    tags?: readonly string[];
+  };
+  noindex?: boolean;
+  bodyClass?: string;
+}
+
+const { title, description, image, article, noindex, bodyClass = '' } = Astro.props;
+---
+
+<!doctype html>
+<html lang="fr">
+  <head>
+    <SEO
+      title={title}
+      description={description}
+      image={image}
+      article={article}
+      noindex={noindex}
+    />
+    <ClientRouter />
+    <slot name="header" />
+  </head>
+  <body class:list={['antialiased', bodyClass]}>
+    <a
+      href="#main"
+      class="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-[var(--z-tooltip)] focus:bg-surface focus:text-text focus:border focus:border-accent focus:px-3 focus:py-1.5 focus:rounded-sm focus:font-mono focus:text-xs focus:uppercase focus:tracking-wider"
+    >
+      Aller au contenu
+    </a>
+
+    <Nav />
+
+    <main id="main" class="animate-fade-up">
+      <slot />
+    </main>
+
+    <slot name="before-footer" />
+    <Footer />
+  </body>
+</html>

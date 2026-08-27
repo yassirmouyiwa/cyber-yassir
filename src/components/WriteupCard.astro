@@ -1,0 +1,109 @@
+---
+/**
+ * Carte writeup — l'élément visuel central du site.
+ * Inspiration : cartes Perplexity, adaptées dark éditorial.
+ * Structure : badge difficulté | contenu (plateforme + date, titre serif, tags mono, résumé 2 lignes).
+ */
+import DifficultyBadge from './DifficultyBadge.astro';
+import TagList from './TagList.astro';
+import Badge from './Badge.astro';
+import { formatDate } from '../lib/format-date.ts';
+
+interface Props {
+  href: string;
+  title: string;
+  platform: string;
+  difficulty: 'Easy' | 'Medium' | 'Hard' | 'Insane';
+  date: Date;
+  summary: string;
+  tags?: readonly string[];
+  status: 'Completed' | 'WIP';
+  os?: 'Linux' | 'Windows' | 'Other';
+  class?: string;
+}
+
+const {
+  href,
+  title,
+  platform,
+  difficulty,
+  date,
+  summary,
+  tags = [],
+  status,
+  os,
+  class: className = '',
+} = Astro.props;
+---
+
+<a
+  href={href}
+  class:list={[
+    'card group relative flex items-stretch gap-5 p-6 focus:outline-none',
+    className,
+  ]}
+  data-writeup-card
+  data-platform={platform}
+  data-difficulty={difficulty}
+  data-status={status}
+  data-os={os ?? ''}
+  data-tags={tags.join(',').toLowerCase()}
+  data-date={date.toISOString()}
+  data-title={title.toLowerCase()}
+>
+  {/* Colonne gauche : difficulté (chip verticale, ancrage visuel) */}
+  <div class="flex flex-col items-start pt-1 shrink-0">
+    <DifficultyBadge level={difficulty} />
+  </div>
+
+  {/* Colonne principale */}
+  <div class="min-w-0 flex-1">
+    {/* Meta line */}
+    <div class="flex items-center gap-2 mb-2 eyebrow">
+      <span>{platform}</span>
+      {os && (
+        <>
+          <span class="text-text-faint">·</span>
+          <span>{os}</span>
+        </>
+      )}
+      <span class="text-text-faint">·</span>
+      <time datetime={formatDate(date, 'iso')}>{formatDate(date, 'long')}</time>
+      {status === 'WIP' && (
+        <>
+          <span class="text-text-faint">·</span>
+          <Badge tone="warning">WIP</Badge>
+        </>
+      )}
+    </div>
+
+    {/* Titre serif */}
+    <h3
+      class="font-serif text-2xl leading-tight tracking-tight text-text mb-2 group-hover:text-accent transition-colors"
+    >
+      {title}
+    </h3>
+
+    {/* Résumé — clamp 2 lignes */}
+    <p
+      class="text-text-muted text-[0.95rem] leading-relaxed mb-4"
+      style="display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;"
+    >
+      {summary}
+    </p>
+
+    {/* Tags */}
+    <TagList tags={tags} max={5} />
+  </div>
+
+  {/* Flèche discrète en haut à droite au hover */}
+  <span
+    aria-hidden="true"
+    class="absolute top-5 right-5 text-text-faint transition-all duration-150 group-hover:text-accent group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+  >
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <line x1="7" y1="17" x2="17" y2="7"/>
+      <polyline points="7 7 17 7 17 17"/>
+    </svg>
+  </span>
+</a>

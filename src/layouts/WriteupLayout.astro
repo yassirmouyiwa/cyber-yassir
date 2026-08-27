@@ -1,0 +1,222 @@
+---
+/**
+ * WriteupLayout — mise en page dédiée aux rapports (writeups MDX).
+ *
+ * Structure :
+ *   1. ReadingProgress (barre accent en haut)
+ *   2. Breadcrumb discret (← Writeups)
+ *   3. Hero writeup : plateforme + os + date + difficulté + status + tags
+ *   4. Titre serif + résumé
+ *   5. Bandeau lab_only (obligatoire, visible)
+ *   6. TOC dynamique (H2 uniquement) + colonne prose
+ *   7. Slot "tools" en bas + navigation prev/next
+ *
+ * Se base sur `entry.data` (validé par Zod) + le `body` MDX rendu.
+ */
+import type { CollectionEntry } from 'astro:content';
+import BaseLayout from './BaseLayout.astro';
+import DifficultyBadge from '../components/DifficultyBadge.astro';
+import Badge from '../components/Badge.astro';
+import TagList from '../components/TagList.astro';
+import ToolList from '../components/ToolList.astro';
+import ReadingProgress from '../components/ReadingProgress.astro';
+import { formatDate } from '../lib/format-date.ts';
+import { readingTime } from '../lib/reading-time.ts';
+import { SITE } from '../config/site.ts';
+
+interface Props {
+  entry: CollectionEntry<'writeups'>;
+  body: string;
+  prev?: { slug: string; title: string } | null;
+  next?: { slug: string; title: string } | null;
+}
+
+const { entry, body, prev, next } = Astro.props;
+const d = entry.data;
+const reading = readingTime(body);
+const publishedIso = d.date.toISOString();
+const modifiedIso = d.updated?.toISOString();
+---
+
+<BaseLayout
+  title={d.title}
+  description={d.summary}
+  article={{
+    publishedTime: publishedIso,
+    modifiedTime: modifiedIso,
+    author: SITE.displayName,
+    tags: [...d.tags, ...d.category],
+  }}
+>
+  <ReadingProgress slot="header" />
+
+  <article class="container-page pt-10 pb-24">
+    {/* Breadcrumb */}
+    <nav class="mb-8 eyebrow" aria-label="Fil d’Ariane">
+      <a href="/writeups" class="text-text-muted hover:text-accent transition-colors">
+        ← Writeups
+      </a>
+    </nav>
+
+    {/* Hero */}
+    <header class="max-w-3xl mb-10">
+      <div class="flex flex-wrap items-center gap-2 mb-5">
+        <DifficultyBadge level={d.difficulty} />
+        <Badge tone="neutral">{d.platform}</Badge>
+        {d.os && <Badge tone="muted">{d.os}</Badge>}
+        {d.status === 'WIP' && <Badge tone="warning">WIP</Badge>}
+      </div>
+
+      <h1 class="display text-4xl md:text-5xl mb-4">{d.title}</h1>
+
+      <p class="text-text-muted text-lg leading-relaxed max-w-2xl">
+        {d.summary}
+      </p>
+
+      <div class="mt-6 flex flex-wrap items-center gap-x-4 gap-y-2 eyebrow">
+        <time datetime={formatDate(d.date, 'iso')}>{formatDate(d.date, 'long')}</time>
+        <span class="text-text-faint">·</span>
+        <span>{reading}</span>
+        {d.updated && (
+          <>
+            <span class="text-text-faint">·</span>
+            <span>maj {formatDate(d.updated, 'short')}</span>
+          </>
+        )}
+      </div>
+
+      {d.tags.length > 0 && (
+        <div class="mt-5">
+          <TagList tags={d.tags} max={10} />
+        </div>
+      )}
+    </header>
+
+    {/* Bandeau lab_only — OBLIGATOIRE, imposé en tête de contenu */}
+    {d.lab_only && (
+      <aside
+        class="my-8 border border-warning/30 bg-warning/5 rounded-card px-5 py-4"
+        role="note"
+      >
+        <p class="eyebrow text-warning mb-1">Lab only</p>
+        <p class="text-text-muted text-sm leading-relaxed">
+          Cet exercice a été réalisé dans un environnement de laboratoire autorisé
+          (CTF / plateforme d’entraînement). Aucune information ne cible un système
+          réel en production. Toute réutilisation hors cadre légal est proscrite.
+        </p>
+      </aside>
+    )}
+
+    <div class="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_220px] gap-12">
+      {/* Colonne prose */}
+      <div class="prose max-w-none">
+        <slot />
+      </div>
+
+      {/* Sidebar TOC — remplie côté client, une seule island discrète */}
+      <aside class="hidden lg:block" aria-label="Sommaire">
+        <div class="sticky top-20">
+          <p class="eyebrow mb-3">Sommaire</p>
+          <nav id="toc" class="text-sm space-y-1.5 border-l border-border pl-4">
+            <span class="text-text-faint text-xs italic">Chargement…</span>
+          </nav>
+        </div>
+      </aside>
+    </div>
+
+    {/* Outils */}
+    {d.tools.length > 0 && (
+      <div class="mt-16 pt-10 border-t border-border">
+        <ToolList tools={d.tools} />
+      </div>
+    )}
+
+    {/* Navigation prev/next */}
+    {(prev || next) && (
+      <nav class="mt-16 pt-10 border-t border-border grid gap-4 md:grid-cols-2">
+        {prev ? (
+          <a
+            href={`/writeups/${prev.slug}/`}
+            class="card p-5 group"
+          >
+            <p class="eyebrow mb-2">← Précédent</p>
+            <p class="font-serif text-lg text-text group-hover:text-accent transition-colors">
+              {prev.title}
+            </p>
+          </a>
+        ) : <span />}
+
+        {next ? (
+          <a
+            href={`/writeups/${next.slug}/`}
+            class="card p-5 group md:text-right"
+          >
+            <p class="eyebrow mb-2">Suivant →</p>
+            <p class="font-serif text-lg text-text group-hover:text-accent transition-colors">
+              {next.title}
+            </p>
+          </a>
+        ) : <span />}
+      </nav>
+    )}
+  </article>
+</BaseLayout>
+
+{/* TOC generator — parse les H2 du .prose, insère des ancres, met à jour l'état actif au scroll. */}
+<script>
+  const buildToc = () => {
+    const toc = document.getElementById('toc');
+    const prose = document.querySelector<HTMLElement>('article .prose');
+    if (!toc || !prose) return;
+
+    const headings = Array.from(prose.querySelectorAll<HTMLHeadingElement>('h2'));
+    if (headings.length === 0) {
+      toc.innerHTML =
+        '<span class="text-text-faint text-xs italic">Pas encore de sections.</span>';
+      return;
+    }
+
+    toc.innerHTML = '';
+    headings.forEach((h) => {
+      if (!h.id) {
+        h.id = (h.textContent ?? '')
+          .toLowerCase()
+          .normalize('NFD')
+          .replace(/[̀-ͯ]/g, '')
+          .replace(/[^a-z0-9]+/g, '-')
+          .replace(/(^-|-$)/g, '');
+      }
+      const a = document.createElement('a');
+      a.href = `#${h.id}`;
+      a.textContent = h.textContent ?? '';
+      a.dataset.tocLink = h.id;
+      a.className =
+        'block text-text-muted hover:text-accent transition-colors leading-snug';
+      toc.appendChild(a);
+    });
+
+    // Highlight au scroll — IntersectionObserver.
+    const links = new Map<string, HTMLAnchorElement>();
+    toc.querySelectorAll<HTMLAnchorElement>('[data-toc-link]').forEach((a) => {
+      links.set(a.dataset.tocLink!, a);
+    });
+
+    const io = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((e) => {
+          const link = links.get(e.target.id);
+          if (!link) return;
+          if (e.isIntersecting) {
+            links.forEach((l) => l.classList.remove('text-accent', 'font-medium'));
+            link.classList.add('text-accent', 'font-medium');
+          }
+        });
+      },
+      { rootMargin: '-40% 0px -55% 0px' },
+    );
+    headings.forEach((h) => io.observe(h));
+  };
+
+  document.addEventListener('astro:page-load', buildToc);
+  buildToc();
+</script>

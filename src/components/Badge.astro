@@ -1,0 +1,38 @@
+---
+/**
+ * Badge générique — pill compacte, texte mono uppercase.
+ * Utilisé pour : status Completed/WIP, badges "En cours", labels neutres.
+ * Pour la difficulté d'un writeup → utiliser <DifficultyBadge> (variantes couleur).
+ */
+type Tone = 'neutral' | 'accent' | 'muted' | 'warning' | 'success' | 'danger';
+
+interface Props {
+  tone?: Tone;
+  as?: 'span' | 'a';
+  href?: string;
+  class?: string;
+}
+
+const { tone = 'neutral', as = 'span', href, class: className = '' } = Astro.props as Props;
+const Tag = as;
+
+const toneMap: Record<Tone, string> = {
+  neutral: 'bg-surface text-text-muted border-border',
+  accent: 'bg-accent-soft text-accent border-transparent',
+  muted: 'bg-transparent text-text-faint border-border',
+  warning: 'bg-transparent text-warning border-warning/30',
+  success: 'bg-transparent text-success border-success/30',
+  danger: 'bg-transparent text-danger border-danger/30',
+};
+---
+
+<Tag
+  href={href}
+  class:list={[
+    'inline-flex items-center gap-1.5 px-2 py-0.5 rounded-sm border font-mono text-[0.7rem] uppercase tracking-wider leading-none whitespace-nowrap',
+    toneMap[tone],
+    className,
+  ]}
+>
+  <slot />
+</Tag>

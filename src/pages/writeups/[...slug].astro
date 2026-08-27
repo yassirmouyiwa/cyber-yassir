@@ -1,0 +1,37 @@
+---
+/**
+ * Route dynamique /writeups/[slug] — une page par entrée MDX.
+ * Astro pré-génère toutes les routes au build (output static).
+ * Calcule prev/next : prev = plus ancien, next = plus récent (convention blog).
+ */
+import type { GetStaticPaths } from 'astro';
+import { getCollection, render } from 'astro:content';
+import WriteupLayout from '../../layouts/WriteupLayout.astro';
+
+export const getStaticPaths = (async () => {
+  const items = (await getCollection('writeups')).sort(
+    (a, b) => b.data.date.getTime() - a.data.date.getTime(),
+  );
+
+  return items.map((entry, i) => {
+    const next = i > 0 ? items[i - 1] : null;   // plus récent
+    const prev = i < items.length - 1 ? items[i + 1] : null; // plus ancien
+
+    return {
+      params: { slug: entry.id },
+      props: {
+        entry,
+        prev: prev ? { slug: prev.id, title: prev.data.title } : null,
+        next: next ? { slug: next.id, title: next.data.title } : null,
+      },
+    };
+  });
+}) satisfies GetStaticPaths;
+
+const { entry, prev, next } = Astro.props;
+const { Content } = await render(entry);
+---
+
+<WriteupLayout entry={entry} body={entry.body ?? ''} prev={prev} next={next}>
+  <Content />
+</WriteupLayout>

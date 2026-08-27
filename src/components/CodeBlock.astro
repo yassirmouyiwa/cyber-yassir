@@ -1,0 +1,33 @@
+---
+/**
+ * CodeBlock — surcouche visuelle autour des blocs Shiki générés en MDX.
+ * Ajoute une barre supérieure discrète avec un titre (ex : "reverse shell — attacker") et le langage.
+ * S'utilise autour d'un bloc de code Markdown standard :
+ *   <CodeBlock title="www-data → root" lang="bash"> ```bash … ``` </CodeBlock>
+ * Le liseré accent à gauche est géré globalement (voir global.css).
+ */
+interface Props {
+  title?: string;
+  lang?: string;
+  class?: string;
+}
+
+const { title, lang, class: className = '' } = Astro.props;
+---
+
+<figure
+  class:list={[
+    'not-prose my-6 rounded-card border border-border bg-surface overflow-hidden',
+    className,
+  ]}
+>
+  {(title || lang) && (
+    <figcaption class="flex items-center justify-between px-4 py-2 border-b border-border">
+      <span class="eyebrow truncate">{title}</span>
+      {lang && <span class="font-mono text-[0.7rem] text-text-faint uppercase">{lang}</span>}
+    </figcaption>
+  )}
+  <div class="[&>pre]:!border-0 [&>pre]:!rounded-none [&>pre]:!my-0 [&>pre]:!shadow-none">
+    <slot />
+  </div>
+</figure>

@@ -1,0 +1,70 @@
+---
+/**
+ * Carte projet — même langage visuel que WriteupCard mais orienté "outil" :
+ * titre + description + stack en tags mono + lien repo optionnel.
+ */
+import Badge from './Badge.astro';
+import TagList from './TagList.astro';
+
+interface Props {
+  title: string;
+  description: string;
+  stack: readonly string[];
+  repoUrl?: string;
+  status?: 'Active' | 'Archivé' | 'WIP';
+  featured?: boolean;
+  class?: string;
+}
+
+const {
+  title,
+  description,
+  stack,
+  repoUrl,
+  status = 'Active',
+  featured = false,
+  class: className = '',
+} = Astro.props;
+
+const outerTag = repoUrl ? 'a' : 'article';
+const outerProps = repoUrl
+  ? { href: repoUrl, target: '_blank', rel: 'noopener noreferrer' }
+  : {};
+const Outer = outerTag;
+---
+
+<Outer
+  {...outerProps}
+  class:list={[
+    'card group relative flex flex-col p-6 focus:outline-none',
+    featured ? 'md:col-span-2' : '',
+    className,
+  ]}
+>
+  <div class="flex items-center gap-2 eyebrow mb-3">
+    {featured && <Badge tone="accent">Featured</Badge>}
+    <span>{status}</span>
+  </div>
+
+  <h3 class="font-serif text-xl leading-tight text-text mb-2 group-hover:text-accent transition-colors">
+    {title}
+  </h3>
+
+  <p class="text-text-muted text-[0.95rem] leading-relaxed mb-4 flex-1">
+    {description}
+  </p>
+
+  <TagList tags={stack} max={6} />
+
+  {repoUrl && (
+    <span
+      aria-hidden="true"
+      class="absolute top-5 right-5 text-text-faint transition-all duration-150 group-hover:text-accent group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+    >
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <line x1="7" y1="17" x2="17" y2="7"/>
+        <polyline points="7 7 17 7 17 17"/>
+      </svg>
+    </span>
+  )}
+</Outer>

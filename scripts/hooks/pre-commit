@@ -1,0 +1,26 @@
+#!/usr/bin/env bash
+#
+# pre-commit hook — bloque tout commit contenant un flag, une clé, ou un token
+# dans un writeup. Ne dépend d'aucun package tiers (pas de husky).
+#
+# Installation : `npm run hooks:install` (copie ce fichier dans .git/hooks/).
+#
+
+set -euo pipefail
+
+# Filtre : uniquement les fichiers writeup ajoutés / modifiés dans ce commit.
+STAGED=$(git diff --cached --name-only --diff-filter=ACM \
+  | grep -E '^src/content/writeups/.+\.(md|mdx)$' || true)
+
+if [ -z "$STAGED" ]; then
+  exit 0
+fi
+
+# Retrouve la racine du repo pour appeler le scanner par un chemin absolu stable,
+# quel que soit le sous-dossier depuis lequel `git commit` est lancé.
+REPO_ROOT=$(git rev-parse --show-toplevel)
+
+# Scanne uniquement les fichiers staged (plus rapide + focus sur ce qui sort).
+# On passe la liste via xargs pour rester safe même avec des noms qui contiennent
+# des espaces (rare dans src/content, mais on ne prend pas de risque).
+echo "$STAGED" | (cd "$REPO_ROOT" && xargs -d '\n' node scripts/check-secrets.mjs)

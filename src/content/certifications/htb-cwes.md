@@ -1,0 +1,11 @@
+---
+name: "HTB Certified Web Exploitation Specialist"
+issuer: "Hack The Box Academy"
+date: 2026-06-22
+status: "En cours"
+# TODO: renseigner credential_url quand l'examen est passé
+summary: >
+  Certification offensive orientée exploitation d'applications web :
+  SQLi avancé, XSS/CSP bypass, SSRF, IDOR. Parcours (pathway) terminé,
+  examen à passer.
+---

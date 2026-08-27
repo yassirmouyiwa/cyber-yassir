@@ -1,0 +1,86 @@
+---
+/**
+ * Nav — fine, ancrée en haut, séparation subtile.
+ * Le logo est un glyphe (initiale serif) + prénom, pas d'image externe.
+ * L'état actif est déduit d'`Astro.url.pathname`.
+ */
+import { SITE } from '../config/site.ts';
+
+const path = Astro.url.pathname.replace(/\/$/, '') || '/';
+
+const items = [
+  { href: '/writeups', label: 'Writeups' },
+  { href: '/projects', label: 'Projects' },
+  { href: '/certifications', label: 'Certifications' },
+  { href: '/about', label: 'About' },
+  { href: '/now', label: 'Now' },
+];
+
+const isActive = (href: string) => path === href || path.startsWith(href + '/');
+---
+
+<header
+  class="sticky top-0 z-[var(--z-nav)] border-b border-border/60 backdrop-blur-md bg-bg/70"
+>
+  <nav class="container-page flex items-center justify-between h-14">
+    {/* Logo — glyphe serif + nom */}
+    <a href="/" class="flex items-center gap-2 font-serif text-lg text-text hover:text-accent transition-colors">
+      <span class="inline-flex items-center justify-center h-7 w-7 rounded-sm border border-border text-accent">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M4 6 L10 12 L4 18" />
+          <line x1="12" y1="18" x2="20" y2="18" />
+        </svg>
+      </span>
+      <span>{SITE.name}</span>
+    </a>
+
+    <ul class="hidden md:flex items-center gap-1 list-none m-0 p-0">
+      {items.map((item) => (
+        <li>
+          <a
+            href={item.href}
+            aria-current={isActive(item.href) ? 'page' : undefined}
+            class:list={[
+              'px-3 py-1.5 rounded-sm font-mono text-xs uppercase tracking-wider transition-colors',
+              isActive(item.href)
+                ? 'text-accent'
+                : 'text-text-muted hover:text-text',
+            ]}
+          >
+            {item.label}
+          </a>
+        </li>
+      ))}
+    </ul>
+
+    {/* Mobile — condensé en un seul bouton menu simple (checkbox pattern, zéro JS) */}
+    <details class="md:hidden relative">
+      <summary
+        aria-label="Menu"
+        class="list-none cursor-pointer p-1.5 -mr-1.5 text-text-muted hover:text-text rounded-sm"
+      >
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <line x1="4" y1="8" x2="20" y2="8"/><line x1="4" y1="16" x2="20" y2="16"/>
+        </svg>
+      </summary>
+      <ul
+        class="absolute right-0 mt-2 min-w-[180px] card p-2 list-none m-0"
+      >
+        {items.map((item) => (
+          <li>
+            <a
+              href={item.href}
+              aria-current={isActive(item.href) ? 'page' : undefined}
+              class:list={[
+                'block px-3 py-2 rounded-sm font-mono text-xs uppercase tracking-wider',
+                isActive(item.href) ? 'text-accent' : 'text-text-muted hover:text-text',
+              ]}
+            >
+              {item.label}
+            </a>
+          </li>
+        ))}
+      </ul>
+    </details>
+  </nav>
+</header>

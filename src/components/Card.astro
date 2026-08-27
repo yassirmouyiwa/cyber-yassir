@@ -1,0 +1,24 @@
+---
+/**
+ * Wrapper carte générique — délègue tout le style au composant .card global.
+ * Peut être rendu comme <a> pour une carte cliquable en entier.
+ */
+interface Props {
+  as?: 'article' | 'a' | 'div';
+  href?: string;
+  class?: string;
+}
+
+const { as = 'div', href, class: className = '' } = Astro.props;
+const Tag = as;
+---
+
+<Tag
+  href={href}
+  class:list={[
+    'card block p-6 focus:outline-none',
+    className,
+  ]}
+>
+  <slot />
+</Tag>

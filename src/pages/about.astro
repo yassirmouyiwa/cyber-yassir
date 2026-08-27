@@ -1,0 +1,107 @@
+---
+/**
+ * About — hero serif long-form, spécialités, timeline verticale, CV + liens.
+ * Long-form pensé pour un recruteur : "qui / pourquoi / comment / preuve".
+ */
+import BaseLayout from '../layouts/BaseLayout.astro';
+import SocialIcon from '../components/SocialIcon.astro';
+import { SITE } from '../config/site.ts';
+---
+
+<BaseLayout
+  title="À propos"
+  description={`À propos de ${SITE.displayName} — parcours offensive security, spécialités, contact.`}
+>
+  <section class="container-page pt-20 pb-16">
+    <div class="max-w-3xl">
+      <p class="eyebrow mb-6">À propos</p>
+      <h1 class="display text-4xl md:text-6xl mb-8">
+        Je casse pour comprendre.
+      </h1>
+      <div class="space-y-5 text-lg leading-relaxed text-text-muted max-w-2xl">
+        <p>
+          Je m'appelle {SITE.displayName}. Je suis basé au {SITE.location},
+          étudiant en cybersécurité et systèmes embarqués. Mon terrain de jeu :
+          l'offensive security — pentest web, escalade de privilèges,
+          exploitation, analyse de firmware.
+        </p>
+        <p>
+          Ce site rassemble mes writeups de labs (Hack The Box, TryHackMe,
+          PortSwigger), quelques projets d'outillage, et l'état d'avancement
+          de mes certifications. Tout est écrit à la main, en Markdown, versionné.
+        </p>
+      </div>
+
+      <div class="mt-10 flex flex-wrap gap-3">
+        {/* CV — TODO : dépose /public/cv.pdf pour activer */}
+        <a
+          href={SITE.cvPath}
+          class="inline-flex items-center gap-2 px-4 py-2.5 rounded-sm bg-accent text-bg font-mono text-xs uppercase tracking-wider hover:opacity-90 transition-opacity"
+        >
+          Télécharger le CV
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+        </a>
+        <a
+          href={`mailto:${SITE.email}`}
+          class="inline-flex items-center gap-2 px-4 py-2.5 rounded-sm border border-border text-text-muted hover:text-text hover:border-border-strong font-mono text-xs uppercase tracking-wider transition-colors"
+        >
+          {SITE.email}
+        </a>
+      </div>
+    </div>
+  </section>
+
+  {/* Spécialités */}
+  <section class="container-page py-16 border-t border-border">
+    <div class="flex items-baseline justify-between mb-10">
+      <h2 class="font-serif text-3xl md:text-4xl">Spécialités</h2>
+    </div>
+    <div class="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+      {SITE.specialities.map((s) => (
+        <article class="p-5 border border-border rounded-card bg-surface/40">
+          <h3 class="font-serif text-lg text-text mb-2">{s.title}</h3>
+          <p class="text-text-muted text-sm leading-relaxed">{s.description}</p>
+        </article>
+      ))}
+    </div>
+  </section>
+
+  {/* Timeline */}
+  <section class="container-page py-16 border-t border-border">
+    <h2 class="font-serif text-3xl md:text-4xl mb-10">Parcours</h2>
+    <ol class="relative border-l border-border list-none p-0 ml-2 space-y-8 max-w-2xl">
+      {SITE.timeline.map((t) => (
+        <li class="pl-6 relative">
+          <span
+            aria-hidden="true"
+            class="absolute -left-[5px] top-2 h-2 w-2 rounded-full bg-accent"
+          ></span>
+          <p class="eyebrow mb-1">{t.year}</p>
+          <p class="font-serif text-xl text-text mb-1">{t.title}</p>
+          <p class="text-text-muted leading-relaxed">{t.description}</p>
+        </li>
+      ))}
+    </ol>
+  </section>
+
+  {/* Liens */}
+  <section class="container-page py-16 border-t border-border">
+    <h2 class="font-serif text-3xl md:text-4xl mb-8">Où me trouver</h2>
+    <ul class="flex flex-wrap gap-3 list-none p-0 m-0">
+      {SITE.socials.map((s) => (
+        <li>
+          <a
+            href={s.href}
+            target="_blank"
+            rel="noopener noreferrer"
+            class="inline-flex items-center gap-2 px-4 py-2.5 rounded-sm border border-border font-mono text-xs uppercase tracking-wider text-text-muted hover:text-accent hover:border-border-strong transition-colors"
+          >
+            {s.icon && <SocialIcon icon={s.icon} size={16} />}
+            {s.label}
+            <span aria-hidden="true" class="text-text-faint">↗</span>
+          </a>
+        </li>
+      ))}
+    </ul>
+  </section>
+</BaseLayout>

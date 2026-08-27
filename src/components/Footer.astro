@@ -1,0 +1,58 @@
+---
+/**
+ * Footer — 3 colonnes discrètes (identité, liens, méta).
+ * Aucun copyright pompeux, tout reste sobre. Année générée dynamiquement au build.
+ */
+import { SITE } from '../config/site.ts';
+import SocialIcon from './SocialIcon.astro';
+
+const year = new Date().getFullYear();
+---
+
+<footer class="mt-32 border-t border-border">
+  <div class="container-page py-12 grid gap-10 md:grid-cols-3 text-sm">
+    <div>
+      <p class="font-serif text-xl text-text mb-2">{SITE.displayName}</p>
+      <p class="text-text-muted leading-relaxed max-w-xs">
+        {SITE.tagline}
+      </p>
+    </div>
+
+    <div>
+      <p class="eyebrow mb-3">Liens</p>
+      <ul class="space-y-1.5 list-none p-0 m-0">
+        {SITE.socials.map((s) => (
+          <li>
+            <a
+              href={s.href}
+              target="_blank"
+              rel="noopener noreferrer"
+              class="inline-flex items-center gap-2 text-text-muted hover:text-accent transition-colors"
+            >
+              {s.icon && <SocialIcon icon={s.icon} size={14} />}
+              {s.label} <span aria-hidden="true" class="text-text-faint">↗</span>
+            </a>
+          </li>
+        ))}
+        <li>
+          <a href="/rss.xml" class="text-text-muted hover:text-accent transition-colors">
+            RSS
+          </a>
+        </li>
+      </ul>
+    </div>
+
+    <div>
+      <p class="eyebrow mb-3">Contact</p>
+      <a
+        href={`mailto:${SITE.email}`}
+        class="font-mono text-xs text-text hover:text-accent transition-colors break-all"
+      >
+        {SITE.email}
+      </a>
+      <p class="mt-6 text-text-faint text-xs">
+        © {year} · Site statique, sans tracker.
+      </p>
+    </div>
+  </div>
+</footer>
