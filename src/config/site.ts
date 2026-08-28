@@ -12,25 +12,36 @@ export interface SocialLink {
   icon?: SocialIconKind;
 }
 
+/** Chaîne localisée FR/EN. Titre et libellés d'affichage. */
+export interface Localized {
+  fr: string;
+  en: string;
+}
+
 export interface Speciality {
   title: string;
-  description: string;
+  description: Localized;
 }
 
 export interface TimelineEntry {
-  year: string;
-  title: string;
-  description: string;
+  year: Localized;
+  title: Localized;
+  description: Localized;
 }
 
 export const SITE = {
   /* ── identité ─────────────────────────────────────────────── */
-  name: 'Yassir',
+  name: 'Y455ir',
   displayName: 'Yassir Mouyiwa',
   handle: 'yassirmouyiwa',
-  headline: 'Étudiant cybersécurité & systèmes embarqués — offensive security / pentest',
-  tagline:
-    'Je casse des systèmes pour comprendre comment les défendre. Writeups de labs, projets d’outillage, notes de terrain.',
+  headline: {
+    fr: 'Étudiant cybersécurité & systèmes embarqués — offensive security / pentest',
+    en: 'Cybersecurity & embedded systems student — offensive security / pentest',
+  } satisfies Localized,
+  tagline: {
+    fr: 'Je casse des systèmes pour comprendre comment les défendre. Writeups de labs, projets d’outillage, notes de terrain.',
+    en: 'I break systems to understand how to defend them. Lab writeups, tooling projects, field notes.',
+  } satisfies Localized,
   location: 'Maroc',
   email: 'yassirmoussa754@gmail.com',
 
@@ -38,10 +49,18 @@ export const SITE = {
   url: 'https://cyber-yassir.pages.dev',
 
   /* ── SEO / OG ─────────────────────────────────────────────── */
-  defaultOgTitle: 'Yassir — Offensive Security',
-  defaultOgDescription:
-    'Portfolio & writeups pentest / offensive security. Hack The Box, TryHackMe, PortSwigger, projets.',
-  locale: 'fr-FR',
+  defaultOgTitle: {
+    fr: 'Y455ir — Offensive Security',
+    en: 'Y455ir — Offensive Security',
+  } satisfies Localized,
+  defaultOgDescription: {
+    fr: 'Portfolio & writeups pentest / offensive security. Hack The Box, TryHackMe, PortSwigger, projets.',
+    en: 'Portfolio & pentest / offensive-security writeups. Hack The Box, TryHackMe, PortSwigger, projects.',
+  } satisfies Localized,
+  htmlLang: {
+    fr: 'fr-FR',
+    en: 'en-US',
+  } satisfies Localized,
 
   /* ── liens ────────────────────────────────────────────────── */
   socials: [
@@ -52,59 +71,77 @@ export const SITE = {
       href: 'https://profile.hackthebox.com/profile/019c6d0e-bd46-7238-8cc9-fa9795f9416d?utm_medium=copy_url',
       icon: 'htb',
     },
-    // TODO: TryHackMe profile — remplacer par lien réel quand créé.
-    // TODO: root-me / PortSwigger academy — remplacer par lien réel quand créé.
   ] satisfies SocialLink[],
 
   /* ── CV ───────────────────────────────────────────────────── */
-  // Placeholder — dépose ton CV en /public/cv.pdf pour l'activer.
   cvPath: '/cv.pdf',
 
-  /* ── avatar / photo (optionnel) ───────────────────────────── */
-  // TODO: dépose /public/images/avatar.webp puis mets le chemin ici.
-  avatarPath: null as string | null,
+  /* ── avatar ──────────────────────────────────────────────── */
+  avatarPath: '/images/avatar.webp',
 
   /* ── spécialités affichées sur /about et /index ───────────── */
   specialities: [
     {
       title: 'SQL Injection',
-      description:
-        'Chaînes UNION / blind boolean / time-based, contournements WAF, extraction et pivot.',
+      description: {
+        fr: 'Chaînes UNION / blind boolean / time-based, contournements WAF, extraction et pivot.',
+        en: 'UNION / blind boolean / time-based chains, WAF bypasses, extraction and pivot.',
+      },
     },
     {
       title: 'XSS',
-      description: 'Reflected / stored / DOM, CSP bypass.',
+      description: {
+        fr: 'Reflected / stored / DOM, CSP bypass.',
+        en: 'Reflected / stored / DOM, CSP bypass.',
+      },
     },
     {
       title: 'Web exploitation',
-      description: 'IDOR, SSRF.',
+      description: {
+        fr: 'IDOR, SSRF.',
+        en: 'IDOR, SSRF.',
+      },
     },
     {
       title: 'Linux privesc',
-      description:
-        'SUID/GTFOBins, sudo mal configuré, cron, capabilities, kernel exploits ciblés.',
+      description: {
+        fr: 'SUID/GTFOBins, sudo mal configuré, cron, capabilities, kernel exploits ciblés.',
+        en: 'SUID/GTFOBins, misconfigured sudo, cron, capabilities, targeted kernel exploits.',
+      },
     },
     {
       title: 'Systèmes embarqués',
-      description: 'Analyse firmware, UART/JTAG.',
+      description: {
+        fr: 'Analyse firmware, UART/JTAG.',
+        en: 'Firmware analysis, UART/JTAG.',
+      },
     },
   ] satisfies Speciality[],
 
   /* ── timeline (about) ─────────────────────────────────────── */
   timeline: [
     {
-      year: '2026',
-      title: 'HTB CPTS — en cours',
-      description:
-        'Parcours HTB Certified Penetration Testing Specialist : pentest réseau, AD, pivoting, reporting.',
+      year: { fr: '2026', en: '2026' },
+      title: {
+        fr: 'HTB CPTS — en cours',
+        en: 'HTB CPTS — in progress',
+      },
+      description: {
+        fr: 'Parcours HTB Certified Penetration Testing Specialist : pentest réseau, AD, pivoting, reporting.',
+        en: 'HTB Certified Penetration Testing Specialist track: network pentesting, AD, pivoting, reporting.',
+      },
     },
     {
-      year: 'Juin 2026',
-      title: 'HTB CWES — parcours terminé, examen à passer',
-      description:
-        'Certified Web Exploitation Specialist : SQLi avancé, XSS/CSP bypass, SSRF, IDOR. Pathway complété, examen en préparation.',
+      year: { fr: 'Juin 2026', en: 'June 2026' },
+      title: {
+        fr: 'HTB CWES — parcours terminé, examen à passer',
+        en: 'HTB CWES — track complete, exam pending',
+      },
+      description: {
+        fr: 'Certified Web Exploitation Specialist : SQLi avancé, XSS/CSP bypass, SSRF, IDOR. Pathway complété, examen en préparation.',
+        en: 'Certified Web Exploitation Specialist: advanced SQLi, XSS/CSP bypass, SSRF, IDOR. Pathway complete, exam being prepared.',
+      },
     },
-    // TODO: ajouter tes autres étapes (école, projets marquants, stages).
   ] satisfies TimelineEntry[],
 } as const;
 

@@ -13,7 +13,7 @@ export async function GET(context) {
 
   return rss({
     title: `${SITE.name} — Writeups`,
-    description: SITE.defaultOgDescription,
+    description: SITE.defaultOgDescription.fr,
     site: context.site ?? SITE.url,
     items: items.map((w) => ({
       title: w.data.title,
@@ -23,7 +23,7 @@ export async function GET(context) {
       categories: [...w.data.category, ...w.data.tags],
       author: SITE.email,
     })),
-    customData: `<language>${SITE.locale}</language>`,
+    customData: `<language>${SITE.htmlLang.fr}</language>`,
     stylesheet: false,
   });
 }

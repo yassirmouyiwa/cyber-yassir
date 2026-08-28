@@ -1,28 +1,29 @@
 ---
 /**
- * /projects — grille de ProjectCard, même langage visuel que WriteupCard.
- * Featured en col-span-2 sur desktop pour ancrer la grille visuellement.
+ * /projects — grille de ProjectCard.
+ * Fichier miroir : /en/projects/index.astro (identique — locale déduite de l'URL).
  */
 import { getCollection } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import ProjectCard from '../../components/ProjectCard.astro';
 import EmptyState from '../../components/EmptyState.astro';
+import { getLocale, useTranslations } from '../../i18n/ui.ts';
+
+const locale = getLocale(Astro.url);
+const t = useTranslations(locale);
+const prefix = locale === 'en' ? '/en' : '';
 
 const projects = (await getCollection('projects')).sort(
   (a, b) => b.data.date.getTime() - a.data.date.getTime(),
 );
 ---
 
-<BaseLayout
-  title="Projects"
-  description="Outils, scripts et projets d'automatisation offensive."
->
+<BaseLayout title={t('projects.title')} description={t('projects.desc')}>
   <section class="container-page pt-20 pb-24">
-    <p class="eyebrow mb-6">Outillage</p>
-    <h1 class="display text-4xl md:text-6xl mb-6">Projects</h1>
+    <p class="eyebrow mb-6">{locale === 'fr' ? 'Outillage' : 'Tooling'}</p>
+    <h1 class="display text-4xl md:text-6xl mb-6">{t('projects.title')}</h1>
     <p class="text-lg text-text-muted leading-relaxed max-w-2xl mb-12">
-      Petits outils, scripts d'automatisation, PoCs. Publiés uniquement s'ils
-      m'ont réellement servi sur au moins une machine ou un CTF.
+      {t('projects.desc')}
     </p>
 
     {projects.length > 0 ? (
@@ -41,10 +42,10 @@ const projects = (await getCollection('projects')).sort(
     ) : (
       <EmptyState
         icon="grid"
-        title="Bientôt du code publié."
-        description="Quelques scripts sont en cours de nettoyage avant d'être poussés. Ils apparaîtront ici dès qu'ils tiennent la route."
-        ctaLabel="Mes writeups en attendant"
-        ctaHref="/writeups"
+        title={t('projects.empty.title')}
+        description={t('projects.empty.desc')}
+        ctaLabel={locale === 'fr' ? 'Mes writeups en attendant' : 'My writeups meanwhile'}
+        ctaHref={`${prefix}/writeups`}
       />
     )}
   </section>

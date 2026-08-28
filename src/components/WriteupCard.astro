@@ -8,6 +8,9 @@ import DifficultyBadge from './DifficultyBadge.astro';
 import TagList from './TagList.astro';
 import Badge from './Badge.astro';
 import { formatDate } from '../lib/format-date.ts';
+import { getLocale } from '../i18n/ui.ts';
+
+const cardLocale = getLocale(Astro.url);
 
 interface Props {
   href: string;
@@ -68,7 +71,7 @@ const {
         </>
       )}
       <span class="text-text-faint">·</span>
-      <time datetime={formatDate(date, 'iso')}>{formatDate(date, 'long')}</time>
+      <time datetime={formatDate(date, 'iso')}>{formatDate(date, 'long', cardLocale)}</time>
       {status === 'WIP' && (
         <>
           <span class="text-text-faint">·</span>

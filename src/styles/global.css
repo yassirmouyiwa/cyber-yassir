@@ -311,10 +311,55 @@
   --tw-prose-th-borders: var(--border);
   --tw-prose-td-borders: var(--border);
 
-  max-width: var(--measure);
+  /*
+    Grid "breakout" : le texte reste sur --measure (confort de lecture),
+    mais les figures peuvent s'étendre sur toute la largeur du parent.
+    Voir .prose > figure ci-dessous.
+  */
+  max-width: none;
+  display: grid;
+  grid-template-columns:
+    minmax(0, 1fr)
+    min(100%, var(--measure))
+    minmax(0, 1fr);
   color: var(--text);
   font-size: 1.0625rem; /* 17px — confort long-form */
   line-height: 1.75;
+}
+
+/* Par défaut le contenu vit dans la colonne centrale (largeur de lecture) */
+.prose > * {
+  grid-column: 2;
+}
+
+/* Les figures s'étalent sur les 3 colonnes → largeur totale du parent */
+.prose > figure {
+  grid-column: 1 / -1;
+  max-width: min(100%, 1200px);
+  margin-inline: auto;
+  margin-block: 2.25rem;
+}
+
+.prose figure img {
+  display: block;
+  width: 100%;
+  height: auto;
+  margin: 0;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--surface);
+  box-shadow: 0 20px 40px -24px rgba(0, 0, 0, 0.6);
+}
+
+.prose figure figcaption {
+  margin-top: 0.85rem;
+  padding-inline: 1.5rem;
+  text-align: center;
+  font-size: 0.85rem;
+  line-height: 1.55;
+  color: var(--text-muted);
+  max-width: 65ch;
+  margin-inline: auto;
 }
 
 .prose :where(h1, h2, h3, h4) {

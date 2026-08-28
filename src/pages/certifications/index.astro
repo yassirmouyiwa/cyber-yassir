@@ -1,14 +1,17 @@
 ---
 /**
  * /certifications — timeline verticale.
- * Ordre : Obtenue (date desc) → En cours → Visée.
- * "En cours" est assumé visuellement (badge accent), jamais comme un manque.
+ * Fichier miroir : /en/certifications/index.astro (identique — locale déduite de l'URL).
  */
 import { getCollection } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import Badge from '../../components/Badge.astro';
 import EmptyState from '../../components/EmptyState.astro';
 import { formatDate } from '../../lib/format-date.ts';
+import { getLocale, useTranslations, type TranslationKey } from '../../i18n/ui.ts';
+
+const locale = getLocale(Astro.url);
+const t = useTranslations(locale);
 
 const items = await getCollection('certifications');
 
@@ -26,20 +29,27 @@ const toneMap: Record<CertStatus, 'success' | 'accent' | 'muted'> = {
   'En cours': 'accent',
   Visée: 'muted',
 };
+
+const statusKey: Record<CertStatus, TranslationKey> = {
+  Obtenue: 'certifications.value.obtained',
+  'En cours': 'certifications.value.in_progress',
+  Visée: 'certifications.value.aimed',
+};
 ---
 
-<BaseLayout
-  title="Certifications"
-  description="Certifications obtenues, en cours et visées."
->
+<BaseLayout title={t('certifications.title')} description={t('certifications.desc')}>
   <section class="container-page pt-20 pb-24">
-    <p class="eyebrow mb-6">Preuves</p>
-    <h1 class="display text-4xl md:text-6xl mb-12">Certifications</h1>
+    <p class="eyebrow mb-6">{locale === 'fr' ? 'Preuves' : 'Proofs'}</p>
+    <h1 class="display text-4xl md:text-6xl mb-6">{t('certifications.title')}</h1>
+    <p class="text-lg text-text-muted leading-relaxed max-w-2xl mb-12">
+      {t('certifications.desc')}
+    </p>
 
     {sorted.length > 0 ? (
       <ol class="relative border-l border-border list-none p-0 ml-2 space-y-8 max-w-2xl">
         {sorted.map((c) => {
-          const tone = toneMap[c.data.status as CertStatus];
+          const status = c.data.status as CertStatus;
+          const tone = toneMap[status];
           return (
             <li class="pl-6 relative">
               <span
@@ -52,9 +62,9 @@ const toneMap: Record<CertStatus, 'success' | 'accent' | 'muted'> = {
 
               <div class="flex flex-wrap items-center gap-2 mb-1 eyebrow">
                 <time datetime={formatDate(c.data.date, 'iso')}>
-                  {formatDate(c.data.date, 'long')}
+                  {formatDate(c.data.date, 'long', locale === 'en' ? 'en-US' : 'fr-FR')}
                 </time>
-                <Badge tone={tone}>{c.data.status}</Badge>
+                <Badge tone={tone}>{t(statusKey[status])}</Badge>
               </div>
 
               <p class="font-serif text-xl text-text mb-1">{c.data.name}</p>
@@ -69,7 +79,7 @@ const toneMap: Record<CertStatus, 'success' | 'accent' | 'muted'> = {
                       rel="noopener noreferrer"
                       class="text-accent hover:underline"
                     >
-                      credential ↗
+                      {t('certifications.credential')}
                     </a>
                   </>
                 )}
@@ -86,8 +96,8 @@ const toneMap: Record<CertStatus, 'success' | 'accent' | 'muted'> = {
     ) : (
       <EmptyState
         icon="shield"
-        title="Bientôt du concret ici."
-        description="Les certifications en cours seront listées dès qu'elles sont formellement engagées."
+        title={t('certifications.empty.title')}
+        description={t('certifications.empty.desc')}
       />
     )}
   </section>

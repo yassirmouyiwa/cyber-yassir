@@ -1,11 +1,13 @@
 ---
 /**
- * Footer — 3 colonnes discrètes (identité, liens, méta).
- * Aucun copyright pompeux, tout reste sobre. Année générée dynamiquement au build.
+ * Footer — locale-aware.
  */
 import { SITE } from '../config/site.ts';
 import SocialIcon from './SocialIcon.astro';
+import { getLocale, useTranslations } from '../i18n/ui.ts';
 
+const locale = getLocale(Astro.url);
+const t = useTranslations(locale);
 const year = new Date().getFullYear();
 ---
 
@@ -14,12 +16,12 @@ const year = new Date().getFullYear();
     <div>
       <p class="font-serif text-xl text-text mb-2">{SITE.displayName}</p>
       <p class="text-text-muted leading-relaxed max-w-xs">
-        {SITE.tagline}
+        {SITE.tagline[locale]}
       </p>
     </div>
 
     <div>
-      <p class="eyebrow mb-3">Liens</p>
+      <p class="eyebrow mb-3">{t('footer.links')}</p>
       <ul class="space-y-1.5 list-none p-0 m-0">
         {SITE.socials.map((s) => (
           <li>
@@ -36,14 +38,14 @@ const year = new Date().getFullYear();
         ))}
         <li>
           <a href="/rss.xml" class="text-text-muted hover:text-accent transition-colors">
-            RSS
+            {t('footer.rss')}
           </a>
         </li>
       </ul>
     </div>
 
     <div>
-      <p class="eyebrow mb-3">Contact</p>
+      <p class="eyebrow mb-3">{t('footer.contact')}</p>
       <a
         href={`mailto:${SITE.email}`}
         class="font-mono text-xs text-text hover:text-accent transition-colors break-all"
@@ -51,7 +53,7 @@ const year = new Date().getFullYear();
         {SITE.email}
       </a>
       <p class="mt-6 text-text-faint text-xs">
-        © {year} · Site statique, sans tracker.
+        © {year} · {t('footer.tagline')}
       </p>
     </div>
   </div>

@@ -1,20 +1,22 @@
 ---
 /**
  * /writeups — liste filtrable.
- * On rend TOUTES les cartes (data-* dessus) et on laisse WriteupFilters
- * gérer visibilité/tri côté client. Zéro reload, URL partageable.
+ * Fichier miroir : /en/writeups/index.astro (contenu FR only — notice affichée en EN).
  */
 import { getCollection } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import WriteupCard from '../../components/WriteupCard.astro';
 import WriteupFilters from '../../components/WriteupFilters.astro';
 import EmptyState from '../../components/EmptyState.astro';
+import { getLocale, useTranslations } from '../../i18n/ui.ts';
+
+const locale = getLocale(Astro.url);
+const t = useTranslations(locale);
 
 const all = (await getCollection('writeups')).sort(
   (a, b) => b.data.date.getTime() - a.data.date.getTime(),
 );
 
-// Valeurs uniques pour peupler les selects — dérivées, pas hardcodées.
 const platforms = Array.from(new Set(all.map((w) => w.data.platform))).sort();
 const difficulties = ['Easy', 'Medium', 'Hard', 'Insane'].filter((d) =>
   all.some((w) => w.data.difficulty === d),
@@ -24,18 +26,19 @@ const categories = Array.from(
 ).sort();
 ---
 
-<BaseLayout
-  title="Writeups"
-  description="Rapports de labs et challenges — HTB, TryHackMe, PortSwigger, plus."
->
+<BaseLayout title={t('writeups.title')} description={t('writeups.desc')}>
   <section class="container-page pt-20 pb-24">
-    <p class="eyebrow mb-6">Rapports</p>
-    <h1 class="display text-4xl md:text-6xl mb-6">Writeups</h1>
-    <p class="text-lg text-text-muted leading-relaxed max-w-2xl mb-12">
-      Notes de terrain sur les machines et challenges que j'ai résolus.
-      Chaque rapport suit la même trame : recon → exploitation → privesc →
-      remédiation. Rien de secret : uniquement labs autorisés.
+    <p class="eyebrow mb-6">{locale === 'fr' ? 'Rapports' : 'Reports'}</p>
+    <h1 class="display text-4xl md:text-6xl mb-6">{t('writeups.title')}</h1>
+    <p class="text-lg text-text-muted leading-relaxed max-w-2xl mb-8">
+      {t('writeups.desc')}
     </p>
+
+    {locale === 'en' && (
+      <p class="max-w-2xl mb-10 px-4 py-3 border-l-2 border-accent/60 bg-accent-soft/40 text-sm text-text-muted rounded-r-sm">
+        {t('writeups.fr_only')}
+      </p>
+    )}
 
     {all.length > 0 ? (
       <>
@@ -65,10 +68,8 @@ const categories = Array.from(
     ) : (
       <EmptyState
         icon="file"
-        title="Aucun writeup pour l'instant."
-        description="Le pipeline est en place. Le premier rapport sera publié dès qu'il est prêt."
-        ctaLabel="Voir mon parcours en attendant"
-        ctaHref="/about"
+        title={t('writeups.empty.title')}
+        description={t('writeups.empty.desc')}
       />
     )}
   </section>

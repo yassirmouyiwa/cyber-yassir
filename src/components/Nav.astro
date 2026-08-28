@@ -1,30 +1,41 @@
 ---
 /**
- * Nav — fine, ancrée en haut, séparation subtile.
- * Le logo est un glyphe (initiale serif) + prénom, pas d'image externe.
- * L'état actif est déduit d'`Astro.url.pathname`.
+ * Nav — fine, ancrée en haut, locale-aware.
+ * Ajoute un toggle FR/EN à droite qui pointe vers l'équivalent dans l'autre langue.
  */
 import { SITE } from '../config/site.ts';
+import {
+  getLocale,
+  useTranslations,
+  alternateLocaleUrl,
+  type Locale,
+} from '../i18n/ui.ts';
 
+const locale = getLocale(Astro.url);
+const t = useTranslations(locale);
+const other: Locale = locale === 'fr' ? 'en' : 'fr';
+const altHref = alternateLocaleUrl(Astro.url, other);
+
+const prefix = locale === 'en' ? '/en' : '';
 const path = Astro.url.pathname.replace(/\/$/, '') || '/';
 
 const items = [
-  { href: '/writeups', label: 'Writeups' },
-  { href: '/projects', label: 'Projects' },
-  { href: '/certifications', label: 'Certifications' },
-  { href: '/about', label: 'About' },
-  { href: '/now', label: 'Now' },
+  { href: `${prefix}/writeups`, label: t('nav.writeups') },
+  { href: `${prefix}/projects`, label: t('nav.projects') },
+  { href: `${prefix}/certifications`, label: t('nav.certifications') },
+  { href: `${prefix}/about`, label: t('nav.about') },
+  { href: `${prefix}/now`, label: t('nav.now') },
 ];
 
 const isActive = (href: string) => path === href || path.startsWith(href + '/');
+const home = locale === 'en' ? '/en/' : '/';
 ---
 
 <header
   class="sticky top-0 z-[var(--z-nav)] border-b border-border/60 backdrop-blur-md bg-bg/70"
 >
-  <nav class="container-page flex items-center justify-between h-14">
-    {/* Logo — glyphe serif + nom */}
-    <a href="/" class="flex items-center gap-2 font-serif text-lg text-text hover:text-accent transition-colors">
+  <nav class="container-page flex items-center justify-between h-14 gap-3">
+    <a href={home} class="flex items-center gap-2 font-serif text-lg text-text hover:text-accent transition-colors">
       <span class="inline-flex items-center justify-center h-7 w-7 rounded-sm border border-border text-accent">
         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
           <path d="M4 6 L10 12 L4 18" />
@@ -51,12 +62,23 @@ const isActive = (href: string) => path === href || path.startsWith(href + '/');
           </a>
         </li>
       ))}
+
+      <li class="ml-2 pl-3 border-l border-border/60">
+        <a
+          href={altHref}
+          aria-label={t('nav.switch_to')}
+          class="lang-toggle group px-2.5 py-1.5 rounded-sm font-mono text-[11px] uppercase tracking-[0.14em] text-text-muted hover:text-accent transition-colors inline-flex items-center gap-1.5"
+        >
+          <span class={locale === 'fr' ? 'text-accent' : ''}>FR</span>
+          <span aria-hidden="true" class="text-text-faint">/</span>
+          <span class={locale === 'en' ? 'text-accent' : ''}>EN</span>
+        </a>
+      </li>
     </ul>
 
-    {/* Mobile — condensé en un seul bouton menu simple (checkbox pattern, zéro JS) */}
     <details class="md:hidden relative">
       <summary
-        aria-label="Menu"
+        aria-label={t('nav.menu')}
         class="list-none cursor-pointer p-1.5 -mr-1.5 text-text-muted hover:text-text rounded-sm"
       >
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -64,7 +86,7 @@ const isActive = (href: string) => path === href || path.startsWith(href + '/');
         </svg>
       </summary>
       <ul
-        class="absolute right-0 mt-2 min-w-[180px] card p-2 list-none m-0"
+        class="absolute right-0 mt-2 min-w-[200px] card p-2 list-none m-0"
       >
         {items.map((item) => (
           <li>
@@ -80,6 +102,16 @@ const isActive = (href: string) => path === href || path.startsWith(href + '/');
             </a>
           </li>
         ))}
+        <li class="mt-1 pt-2 border-t border-border/60">
+          <a
+            href={altHref}
+            class="block px-3 py-2 rounded-sm font-mono text-xs uppercase tracking-[0.14em] text-text-muted hover:text-accent"
+          >
+            <span class={locale === 'fr' ? 'text-accent' : ''}>FR</span>
+            <span aria-hidden="true" class="text-text-faint mx-1.5">/</span>
+            <span class={locale === 'en' ? 'text-accent' : ''}>EN</span>
+          </a>
+        </li>
       </ul>
     </details>
   </nav>

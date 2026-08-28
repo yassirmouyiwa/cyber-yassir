@@ -1,0 +1,137 @@
+---
+/**
+ * Avatar — portrait rond avec halo cyan, anneau conique rotatif et pastille de statut.
+ * Motion désactivée si prefers-reduced-motion.
+ */
+import { SITE } from '../config/site.ts';
+
+interface Props {
+  size?: number;
+  showStatus?: boolean;
+  class?: string;
+}
+
+const { size = 96, showStatus = true, class: className = '' } = Astro.props as Props;
+const dot = Math.max(10, Math.round(size * 0.11));
+---
+
+{SITE.avatarPath && (
+  <div
+    class:list={['avatar-wrap', className]}
+    style={`width: ${size}px; height: ${size}px;`}
+  >
+    <div class="avatar-halo" aria-hidden="true"></div>
+    <div class="avatar-ring" aria-hidden="true"></div>
+    <img
+      src={SITE.avatarPath}
+      alt={SITE.displayName}
+      width={size}
+      height={size}
+      class="avatar-img"
+      loading="eager"
+      decoding="async"
+    />
+    {showStatus && (
+      <span
+        class="avatar-status"
+        style={`width: ${dot}px; height: ${dot}px;`}
+        aria-label="Statut : opérationnel"
+      >
+        <span class="avatar-status-pulse" aria-hidden="true"></span>
+        <span class="avatar-status-dot" aria-hidden="true"></span>
+      </span>
+    )}
+  </div>
+)}
+
+<style>
+  .avatar-wrap {
+    position: relative;
+    display: inline-block;
+    flex-shrink: 0;
+  }
+  .avatar-halo {
+    position: absolute;
+    inset: -22%;
+    border-radius: 9999px;
+    background: radial-gradient(
+      circle,
+      color-mix(in oklab, var(--accent) 40%, transparent) 0%,
+      transparent 65%
+    );
+    filter: blur(14px);
+    z-index: 0;
+    pointer-events: none;
+  }
+  .avatar-ring {
+    position: absolute;
+    inset: -4px;
+    border-radius: 9999px;
+    background: conic-gradient(
+      from 0deg,
+      var(--accent) 0deg,
+      color-mix(in oklab, var(--accent) 20%, transparent) 90deg,
+      transparent 180deg,
+      color-mix(in oklab, var(--accent) 10%, transparent) 270deg,
+      var(--accent) 360deg
+    );
+    animation: avatar-spin 14s linear infinite;
+    z-index: 1;
+  }
+  .avatar-img {
+    position: relative;
+    z-index: 2;
+    display: block;
+    width: 100%;
+    height: 100%;
+    border-radius: 9999px;
+    object-fit: cover;
+    box-shadow:
+      inset 0 0 0 1px color-mix(in oklab, var(--accent) 25%, transparent),
+      0 20px 40px -20px rgba(0, 0, 0, 0.8);
+  }
+  .avatar-status {
+    position: absolute;
+    right: 4%;
+    bottom: 4%;
+    z-index: 3;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .avatar-status-pulse {
+    position: absolute;
+    inset: 0;
+    border-radius: 9999px;
+    background: #22c55e;
+    opacity: 0.55;
+    animation: avatar-ping 2s cubic-bezier(0, 0, 0.2, 1) infinite;
+  }
+  .avatar-status-dot {
+    position: relative;
+    display: inline-block;
+    width: 100%;
+    height: 100%;
+    border-radius: 9999px;
+    background: #22c55e;
+    box-shadow: 0 0 0 2px var(--bg), 0 0 10px rgba(34, 197, 94, 0.55);
+  }
+  @keyframes avatar-spin {
+    to {
+      transform: rotate(1turn);
+    }
+  }
+  @keyframes avatar-ping {
+    75%,
+    100% {
+      transform: scale(2);
+      opacity: 0;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .avatar-ring,
+    .avatar-status-pulse {
+      animation: none;
+    }
+  }
+</style>

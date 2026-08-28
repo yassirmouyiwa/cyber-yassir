@@ -1,36 +1,40 @@
 ---
 /**
  * 404 — sobre, éditoriale, dans le même langage visuel que le reste.
- * Pas d'illustration gratuite : chiffre serif énorme + phrase + retour.
+ * Fichier miroir : /en/404.astro (identique — locale déduite de l'URL).
  */
 import BaseLayout from '../layouts/BaseLayout.astro';
+import { getLocale, useTranslations } from '../i18n/ui.ts';
+
+const locale = getLocale(Astro.url);
+const t = useTranslations(locale);
+const prefix = locale === 'en' ? '/en' : '';
 ---
 
-<BaseLayout title="Introuvable" description="Cette page n'existe pas." noindex>
+<BaseLayout title={t('404.title')} description={t('404.desc')} noindex>
   <section class="container-page py-32 text-center">
     <p class="font-serif text-[8rem] md:text-[12rem] leading-none text-accent">
       404
     </p>
-    <p class="eyebrow mt-2">Not found</p>
+    <p class="eyebrow mt-2">{t('404.title')}</p>
     <h1 class="font-serif text-3xl md:text-5xl mt-8 mb-4 text-text">
-      Cette page n'existe pas.
+      {t('404.title')}
     </h1>
     <p class="text-text-muted max-w-md mx-auto leading-relaxed">
-      Peut-être un lien cassé, peut-être un ancien slug.
-      Retour à la maison ou à la liste des writeups.
+      {t('404.desc')}
     </p>
     <div class="mt-10 flex gap-3 justify-center">
       <a
-        href="/"
+        href={`${prefix}/`}
         class="inline-flex items-center gap-2 px-4 py-2.5 rounded-sm bg-accent text-bg font-mono text-xs uppercase tracking-wider hover:opacity-90 transition-opacity"
       >
-        Accueil
+        {t('404.home')}
       </a>
       <a
-        href="/writeups"
+        href={`${prefix}/writeups`}
         class="inline-flex items-center gap-2 px-4 py-2.5 rounded-sm border border-border text-text-muted hover:text-text hover:border-border-strong font-mono text-xs uppercase tracking-wider transition-colors"
       >
-        Writeups
+        {t('nav.writeups')}
       </a>
     </div>
   </section>
