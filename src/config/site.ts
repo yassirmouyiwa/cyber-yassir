@@ -79,6 +79,13 @@ export const SITE = {
   /* ── avatar ──────────────────────────────────────────────── */
   avatarPath: '/images/avatar.webp',
 
+  /* ── OG image par défaut (LinkedIn, Twitter, Slack…) ───────── */
+  // 1200×630, généré via scripts ImageMagick — voir README §8.
+  defaultOgImage: '/og-default.png',
+  defaultOgImageWidth: 1200,
+  defaultOgImageHeight: 630,
+  defaultOgImageType: 'image/png',
+
   /* ── spécialités affichées sur /about et /index ───────────── */
   specialities: [
     {

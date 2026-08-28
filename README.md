@@ -3,6 +3,8 @@
 Portfolio cybersécurité offensive + blog de writeups.
 Astro 5 · MDX · Tailwind v4 · TypeScript strict · déployé sur Cloudflare Pages.
 
+Site : https://cyber-yassir.pages.dev (`/` FR par défaut, `/en/` version anglaise).
+
 **Principe :** `git push` = build + publish. Aucune base de données, aucun CMS,
 aucun back-office. Chaque writeup est un fichier `.mdx` validé au build par Zod.
 
@@ -23,20 +25,21 @@ Le site est servi sur `http://localhost:4321`. Hot reload sur tout : styles,
 composants, MDX.
 
 **Ce qui doit marcher out-of-the-box :**
-- `/` — hero + 5 spécialités + les 2 writeups d'exemple
-- `/writeups` — liste filtrable (plateforme / difficulté / catégorie) + tri
-- `/writeups/htb-shocker` et `/writeups/portswigger-sqli-login-bypass`
+- `/` — hero avec portrait viewfinder, 5 spécialités, derniers writeups, contact
+- `/writeups` — liste filtrable (plateforme / difficulté / catégorie)
+- `/writeups/coldboxeasy` et `/writeups/amaterasu` — writeups OffSec PG complets
 - `/projects` — grille vide → EmptyState soigné
-- `/certifications` — timeline avec HTB CWES "En cours"
+- `/certifications` — timeline HTB CWES (en cours) + HTB CPTS (en cours)
 - `/about`, `/now`, `/404`
+- `/en/` — miroir intégral en anglais, toggle FR/EN dans la nav
 - `/rss.xml` — feed des writeups Completed
 
 ---
 
 ## 2. Écrire un nouveau writeup
 
-**Ne copie jamais un template à la main.** Le générateur fait le squelette et
-valide déjà le frontmatter.
+Ne pas copier un template à la main. Le générateur crée le squelette et valide
+déjà le frontmatter.
 
 ```bash
 # Boîte Linux HTB, difficulté Medium
@@ -70,21 +73,30 @@ npm run new -- --title "picoCTF — Nice Netcat" --platform other --difficulty e
 
 Le fichier généré est déposé dans `src/content/writeups/<slug>.mdx`, avec :
 - frontmatter Zod-compatible (validé au build)
-- `status: WIP` — passe à `Completed` quand c'est prêt
+- `status: WIP` — à passer à `Completed` quand le contenu est prêt
 - bandeau `lab_only` en tête
 - `<Callout>` finding / defense / detection déjà en place
 - imports de composants prêts (`Callout`, `CodeBlock`)
+
+### Captures d'écran dans un writeup
+
+Convention : un sous-dossier par writeup sous `public/images/<slug>/`. Insertion
+via `<figure>` + `<figcaption>` en MDX (voir `src/content/writeups/coldboxeasy.mdx`
+et `amaterasu.mdx` comme références concrètes).
+
+Les hashes de flag / proof visibles dans les captures **doivent être caviardés**
+avant commit (bandeau noir via `convert` d'ImageMagick).
 
 ---
 
 ## 3. Workflow de publication
 
-1. Écrire le writeup, passer `status: WIP` → `Completed`, compléter `summary`.
+1. Rédiger le writeup, passer `status: WIP` → `Completed`, compléter `summary`.
 2. `npm run check:secrets` (lancé aussi par le hook pre-commit — voir §5).
 3. `npm run build` en local pour vérifier que Zod ne râle pas.
-4. `git add . && git commit -m "writeup: shocker"`.
+4. `git add . && git commit -m "writeup: <slug>"`.
 5. `git push origin main`.
-6. Cloudflare Pages détecte le push, build, publie. Compter ~30 s.
+6. Cloudflare Pages détecte le push, build, publie. Compter ~90 s.
 
 Le RSS et le sitemap sont regénérés automatiquement à chaque build.
 
@@ -94,33 +106,45 @@ Le RSS et le sitemap sont regénérés automatiquement à chaque build.
 
 ```
 src/
-  config/site.ts             ← tes infos (nom, email, socials, spécialités, timeline)
+  config/site.ts             ← identité (nom, email, socials, spécialités, timeline)
+                               ← champs bilingues { fr, en } pour tagline/headline
+  i18n/ui.ts                 ← dictionnaire de traduction FR/EN + helpers
   content/
-    writeups/                ← un .mdx = une machine
+    writeups/                ← un .mdx = une machine (FR)
     projects/                ← un .md = un outil
     certifications/          ← un .md = une certif
-    pages/now.md             ← la page /now (édite juste ce fichier)
+    pages/now.md             ← page /now (FR)
+    pages/now-en.md          ← page /en/now (EN)
   content.config.ts          ← schémas Zod (validation stricte au build)
-  components/                ← Card, Callout, Badge, WriteupFilters, etc.
-  layouts/                   ← BaseLayout + WriteupLayout
-  pages/                     ← une page = une route
-  styles/global.css          ← tokens CSS + @theme Tailwind v4
-public/                      ← favicon, noise.svg, cv.pdf, images
+  components/
+    Avatar.astro             ← portrait rond + halo cyan + anneau rotatif
+    Callout, Badge, WriteupCard, WriteupFilters, SocialIcon, …
+  layouts/
+    BaseLayout.astro         ← shell racine locale-aware
+    WriteupLayout.astro      ← layout dédié aux rapports
+  pages/                     ← une page = une route (FR à la racine)
+  pages/en/                  ← miroirs anglais de chaque page publique
+  styles/global.css          ← tokens CSS + @theme Tailwind v4 + prose
+public/
+  cv.pdf                     ← CV téléchargeable
+  images/avatar.webp         ← photo de profil
+  images/<slug>/             ← captures d'écran par writeup
 scripts/
   new-writeup.mjs            ← générateur multi-template
-  check-secrets.mjs          ← scanner anti-leak
+  check-secrets.mjs          ← scanner anti-leak (texte uniquement, pas les binaires)
   hooks/pre-commit           ← hook natif (0 dépendance)
   install-hooks.sh           ← installe le hook dans .git/hooks/
 ```
 
-**Tout est mappé sur `src/config/site.ts`.** Ne cherche pas ton email ou tes
-liens dans les composants : ils viennent tous de ce fichier.
+Toute l'identité est centralisée dans `src/config/site.ts` — email, socials,
+spécialités et timeline y vivent, avec support bilingue `{ fr, en }` sur les
+champs qui s'affichent en clair.
 
 ---
 
-## 5. Sécurité — activer le hook anti-leak
+## 5. Sécurité — hook anti-leak
 
-En une commande, après un premier `git init` (fait avant le premier push) :
+Après le premier `git init` (une seule fois par clone) :
 
 ```bash
 npm run hooks:install
@@ -137,7 +161,11 @@ npm run hooks:install
 - tokens Slack : `xox[baprs]-…`
 
 Si une occurrence est détectée, le commit **est bloqué**, avec fichier + ligne
-+ motif. Corrige puis re-stage.
++ motif. Corriger puis re-stager.
+
+Le scanner traite **uniquement les fichiers texte** — les hashes visibles dans
+une capture d'écran (`.png`) ne sont pas détectés, la revue reste manuelle
+(voir §2 sur les captures).
 
 **Whitelist explicite** — pour un usage pédagogique (ex : montrer la structure
 d'un JWT dans un writeup) :
@@ -164,20 +192,20 @@ npm run check:secrets
 
 1. Repo poussé sur GitHub, **public**.
 2. Cloudflare Dashboard → *Workers & Pages* → *Create* → *Pages* → *Connect to Git*.
-3. Sélectionne le repo `cyber-yassir`.
+3. Sélectionner le repo `cyber-yassir`.
 4. Configuration de build :
    - **Framework preset :** `Astro`
    - **Build command :** `npm run build`
    - **Build output directory :** `dist`
    - **Root directory :** `/` (racine)
    - **Node version :** `20` (variable d'env : `NODE_VERSION=20`)
-5. *Save and Deploy*. Le premier build tourne, puis Cloudflare te donne un
+5. *Save and Deploy*. Le premier build tourne, puis Cloudflare fournit un
    sous-domaine `*.pages.dev`.
 
 ### Domaine personnalisé (optionnel)
 
-- *Custom domains* → *Set up a domain* → renseigne le domaine.
-- Ajoute le CNAME côté DNS (Cloudflare le fait automatiquement si le DNS est
+- *Custom domains* → *Set up a domain* → renseigner le domaine.
+- Ajouter le CNAME côté DNS (Cloudflare le fait automatiquement si le DNS est
   chez eux).
 
 ### Preview branches (bonus)
@@ -187,53 +215,50 @@ pour prévisualiser un writeup avant de merger sur `main`.
 
 ---
 
-## 7. Édition rapide de tes infos
+## 7. Éditer l'identité et les traductions
 
-Un seul fichier à connaître : `src/config/site.ts`. Il porte :
+Deux fichiers à connaître :
 
-- nom affiché, headline, tagline, localisation, email
-- URL de prod (`cyber-yassir.pages.dev`)
-- socials (GitHub / LinkedIn / HTB / TryHackMe…)
-- chemin du CV et de l'avatar
-- spécialités (grille sur `/` et `/about`)
-- timeline (parcours sur `/about`)
+- **`src/config/site.ts`** — nom affiché, headline, tagline, localisation,
+  email, URL de prod, socials, chemin du CV et de l'avatar, spécialités,
+  timeline. Les champs qui s'affichent en clair (`tagline`, `headline`,
+  `description` des spécialités, entrées de `timeline`, `defaultOg*`) sont des
+  objets `{ fr, en }` — les deux valeurs doivent être mises à jour ensemble.
 
-Tout est typé (interfaces `SocialLink`, `Speciality`, `TimelineEntry`) →
-autocomplétion dans ton IDE.
+- **`src/i18n/ui.ts`** — dictionnaire de libellés d'interface (nav, boutons,
+  headings de section, empty states). Ajouter une clé nécessite de renseigner
+  **fr ET en**, TypeScript refuse de compiler sinon.
 
-Pour éditer la page **/now**, un seul fichier aussi : `src/content/pages/now.md`.
+Tout est typé (interfaces `SocialLink`, `Speciality`, `TimelineEntry`, type
+`TranslationKey`) → autocomplétion dans l'IDE.
+
+Pour éditer la page **/now**, un seul fichier par langue :
+`src/content/pages/now.md` (FR) et `src/content/pages/now-en.md` (EN).
 
 ---
 
-## 8. Checklist finale — ce qu'il te reste à faire manuellement
+## 8. Fork & customisation — checklist manuelle
 
-Toutes les vraies valeurs sont déjà branchées. Ce qui suit dépend d'assets ou
-de comptes que je ne peux pas générer à ta place.
+Pour repartir de ce repo comme template : ces éléments dépendent d'assets ou
+de comptes qu'aucun script ne peut générer.
 
-- [ ] **CV** — dépose ton PDF en `public/cv.pdf`. Le bouton *Télécharger le CV*
-      sur `/about` pointe déjà dessus.
-- [ ] **Avatar** (optionnel) — dépose une image en `public/images/avatar.webp`
-      puis renseigne `SITE.avatarPath = '/images/avatar.webp'` dans
-      `src/config/site.ts`. Actuellement `null`.
-- [ ] **Socials manquants** — dans `src/config/site.ts`, deux `TODO` commentés :
-      TryHackMe, root-me / PortSwigger academy. Ajoute-les quand les comptes
-      publics sont prêts.
-- [ ] **Timeline** — les deux entrées actuelles sont un point de départ.
-      Ajoute école, stages, projets marquants dans `SITE.timeline`.
-- [ ] **Credential HTB CWES** — dans `src/content/certifications/htb-cwes.md`,
-      renseigne `credential_url` quand tu passes l'examen. Le TODO est déjà en
-      place.
-- [ ] **Domaine perso** (optionnel) — si tu veux autre chose que
-      `cyber-yassir.pages.dev`, achète le domaine, ajoute-le côté Cloudflare
-      Pages (§6), et mets à jour `SITE.url` dans `src/config/site.ts`.
-- [ ] **OG image** (optionnel) — dépose une image `public/images/og-default.png`
-      (1200×630) et passe-la en prop `image` sur `<BaseLayout>` ou par défaut
-      dans `SITE.defaultOgImage`.
-- [ ] **Hook pre-commit** — après le premier `git init`, lance
-      `npm run hooks:install` (une seule fois, pas à chaque clone tant que le
-      dossier `.git` n'est pas nuké).
-- [ ] **Repo public** — quand tu pousses sur GitHub, coche "Public". C'est
-      voulu : l'activité de commit fait partie du portfolio.
+- [ ] **`src/config/site.ts`** — remplacer nom, email, socials, headline,
+      tagline (FR + EN), spécialités, timeline.
+- [ ] **CV** — déposer un PDF en `public/cv.pdf`. Le bouton *Télécharger le CV*
+      sur `/about` (et `Download CV` sur `/en/about`) pointe déjà dessus.
+- [ ] **Avatar** — remplacer `public/images/avatar.webp` par une photo carrée
+      (idéalement ≥ 340 × 340 px, format `.webp`).
+- [ ] **Timeline** — enrichir `SITE.timeline` avec école, stages, projets
+      marquants.
+- [ ] **Domaine perso** (optionnel) — acheter le domaine, l'ajouter côté
+      Cloudflare Pages (§6), mettre à jour `SITE.url` dans `src/config/site.ts`.
+- [ ] **OG image** (optionnel) — déposer une image `public/images/og-default.png`
+      (1200 × 630) et la passer en prop `image` sur `<BaseLayout>`.
+- [ ] **Hook pre-commit** — après le premier `git clone`, lancer
+      `npm run hooks:install` (une fois par machine, pas à chaque clone tant
+      que le dossier `.git` reste intact).
+- [ ] **Repo public** — coche "Public" sur GitHub. C'est le choix par défaut
+      ici : l'activité de commit fait partie du portfolio.
 
 ---
 
@@ -263,7 +288,9 @@ de comptes que je ne peux pas générer à ta place.
   Google Fonts** au runtime → RGPD, perf, offline-first.
 - **View Transitions natives** (Astro 5 `ClientRouter`) : navigation fluide,
   sans reload, sans hydration lourde.
-- **Zéro framework client** hors deux `<script>` inline (`WriteupFilters`,
+- **i18n natif Astro** : `defaultLocale: 'fr'` sans préfixe, `en` sous `/en/`,
+  hreflang alternates, aucune dépendance i18n externe.
+- **Zéro framework client** hors quelques `<script>` inline (`WriteupFilters`,
   `ReadingProgress`, TOC). Objectif : Lighthouse perf 100.
 - **Hook natif Bash** : pas de husky, pas de `.husky/`. Installation en 1
   commande, fonctionne dans n'importe quel repo git.
