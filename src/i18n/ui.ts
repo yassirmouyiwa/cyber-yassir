@@ -64,14 +64,14 @@ const dict = {
     'now.updated': 'Mise à jour',
 
     'projects.title': 'Projets',
-    'projects.desc': 'Outils, scripts, expérimentations. Sobre, versionné, sans hype.',
+    'projects.desc': 'Outils, scripts, expérimentations.',
     'projects.empty.title': "Bientôt les premiers projets ici.",
     'projects.empty.desc':
-      "Les repos publiables arrivent. En attendant : le code de ce site est lui-même open source sur GitHub.",
+      "Les repos publiables arrivent.",
 
     'certifications.title': 'Certifications',
     'certifications.desc':
-      "Parcours en cours et complétés. Pas de fluff : ce qui est passé, ce qui est en préparation.",
+      "Parcours en cours et complétés.",
     'certifications.empty.title': "Rien de public pour l'instant.",
     'certifications.empty.desc':
       "Les certifications en cours de préparation seront listées ici dès qu'elles sont validées.",
@@ -144,14 +144,14 @@ const dict = {
     'now.updated': 'Updated',
 
     'projects.title': 'Projects',
-    'projects.desc': 'Tools, scripts, experiments. Sober, versioned, no hype.',
+    'projects.desc': 'Tools, scripts, experiments.',
     'projects.empty.title': 'First projects landing here soon.',
     'projects.empty.desc':
-      "Publishable repos are on the way. In the meantime: this site's code is itself open source on GitHub.",
+      'Publishable repos are on the way.',
 
     'certifications.title': 'Certifications',
     'certifications.desc':
-      "In-progress and completed tracks. No fluff — what's passed, what's in preparation.",
+      'In-progress and completed tracks.',
     'certifications.empty.title': 'Nothing public yet.',
     'certifications.empty.desc':
       "Certifications in preparation will be listed here as soon as they're validated.",
