@@ -96,7 +96,8 @@ avant commit (bandeau noir via `convert` d'ImageMagick).
 3. `npm run build` en local pour vérifier que Zod ne râle pas.
 4. `git add . && git commit -m "writeup: <slug>"`.
 5. `git push origin main`.
-6. Cloudflare Pages détecte le push, build, publie. Compter ~90 s.
+6. GitHub Actions build et publie sur Cloudflare Pages. Compter ~90 s.
+   Suivi : `gh run watch --repo yassirmouyiwa/cyber-yassir`.
 
 Le RSS et le sitemap sont regénérés automatiquement à chaque build.
 
@@ -188,19 +189,36 @@ npm run check:secrets
 
 ## 6. Déploiement Cloudflare Pages
 
+Le déploiement est fait par **GitHub Actions**, pas par l'intégration Git de
+Cloudflare : sur ce compte, les webhooks GitHub → Cloudflare ne partent pas, et
+un site peut rester figé pendant des jours sans que rien ne le signale. Avec
+Actions, chaque push laisse une trace verte ou rouge, lisible depuis le terminal.
+
+### La chaîne
+
+`push sur main` → `.github/workflows/deploy.yml` → `npm ci` → `npm run build`
+(`astro check` puis `astro build` → `dist/`) → `wrangler pages deploy dist
+--project-name=cyber-yassir`.
+
+Si `astro check` ou le schéma Zod d'un writeup échoue, rien n'est publié et le
+site en ligne reste tel quel.
+
 ### Une fois par projet
 
-1. Repo poussé sur GitHub, **public**.
-2. Cloudflare Dashboard → *Workers & Pages* → *Create* → *Pages* → *Connect to Git*.
-3. Sélectionner le repo `cyber-yassir`.
-4. Configuration de build :
-   - **Framework preset :** `Astro`
-   - **Build command :** `npm run build`
-   - **Build output directory :** `dist`
-   - **Root directory :** `/` (racine)
-   - **Node version :** `20` (variable d'env : `NODE_VERSION=20`)
-5. *Save and Deploy*. Le premier build tourne, puis Cloudflare fournit un
-   sous-domaine `*.pages.dev`.
+1. Projet Cloudflare Pages nommé `cyber-yassir` (déjà créé : il sert
+   `cyber-yassir.pages.dev`). Qu'il soit relié à Git ou non ne change rien —
+   `wrangler pages deploy` y crée un déploiement dans les deux cas.
+2. Deux secrets dans le dépôt GitHub (*Settings* → *Secrets and variables* →
+   *Actions*) :
+   - `CLOUDFLARE_API_TOKEN` — jeton d'API Cloudflare, permission
+     *Account* → *Cloudflare Pages* → **Edit** ;
+   - `CLOUDFLARE_ACCOUNT_ID` — l'identifiant de compte Cloudflare.
+
+### Republier sans rien changer
+
+```bash
+gh workflow run deploy.yml --repo yassirmouyiwa/cyber-yassir
+```
 
 ### Domaine personnalisé (optionnel)
 
@@ -305,4 +323,5 @@ Réflexe court :
 npm run check:secrets && npm run build
 ```
 
-Si les deux passent, `git push`. Cloudflare fait le reste.
+Si les deux passent, `git push`. GitHub Actions fait le reste — et le dit,
+en vert ou en rouge : `gh run list --repo yassirmouyiwa/cyber-yassir --limit 3`.
