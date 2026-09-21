@@ -1,5 +1,4 @@
-# Workflow temporaire : interroge l'API Cloudflare avec le jeton du dépôt et
-# affiche les réglages des projets Pages. Lancement manuel uniquement.
+# Workflow temporaire : interroge l'API Cloudflare avec le jeton du dépôt.
 name: Audit Cloudflare (manuel)
 
 on:
@@ -12,33 +11,29 @@ jobs:
   audit:
     runs-on: ubuntu-latest
     steps:
-      - name: Projets Pages du compte
+      - name: Noms de projets et derniers deploiements
         env:
           CF_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CF_ACCOUNT: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
         run: |
-          set -euo pipefail
-          api() { curl -sS -H "Authorization: Bearer $CF_TOKEN" "https://api.cloudflare.com/client/v4/$1"; }
+          set -uo pipefail
+          api() { curl -sS -H "Authorization: Bearer $CF_TOKEN" "https://api.cloudflare.com/client/v4/accounts/$CF_ACCOUNT/$1"; }
 
-          echo "### Portée du jeton"
-          api "user/tokens/verify" | jq -r '"  statut : \(.result.status // "inconnu")  (succès API : \(.success))"'
-
-          echo
-          echo "### Projets Pages"
-          api "accounts/$CF_ACCOUNT/pages/projects" > projets.json
-          jq -r '.success' projets.json | grep -q true || { jq -r '.errors' projets.json; exit 1; }
-          jq -r '.result[] |
-            "─────────────────────────────────────────────",
-            "projet            : \(.name)",
-            "sous-domaine      : \(.subdomain)",
-            "branche de prod   : \(.production_branch)",
-            "relié à Git       : \(if .source then "OUI → \(.source.type) \(.source.config.owner // "?")/\(.source.config.repo_name // "?") (branche \(.source.config.production_branch // "?"))" else "non (direct upload)" end)",
-            "commande de build : \(.build_config.build_command // "(vide)")",
-            "dossier de sortie : \(.build_config.destination_dir // "(vide)")",
-            "domaines          : \(.domains | join(", "))",
-            "dernier déploiement: \(.latest_deployment.created_on // "-") par \(.latest_deployment.deployment_trigger.type // "-")",
-            "créé le           : \(.created_on)"' projets.json
+          echo "### Quels noms de projet répondent ?"
+          for n in blog blog-perso notes-perso notes-site cyber-yassir; do
+            r=$(api "pages/projects/$n")
+            ok=$(echo "$r" | jq -r '.success')
+            if [ "$ok" = "true" ]; then
+              echo "  $n → EXISTE (sous-domaine $(echo "$r" | jq -r '.result.subdomain'))"
+            else
+              echo "  $n → absent ($(echo "$r" | jq -r '.errors[0].message // "?"'))"
+            fi
+          done
 
           echo
-          echo "### Workers (hors portée d'un jeton Pages : un refus ici est normal)"
-          api "accounts/$CF_ACCOUNT/workers/scripts" | jq -r 'if .success then (.result[] | "  worker : \(.id)  modifié le \(.modified_on)") else "  non autorisé : \(.errors[0].message)" end'
+          for p in cyber-yassir blog-perso notes-perso; do
+            echo "### 6 derniers déploiements — $p"
+            api "pages/projects/$p/deployments?per_page=6" \
+              | jq -r '.result[]? | "  \(.created_on[0:19])  \(.environment)  déclencheur=\(.deployment_trigger.type)  \(.latest_stage.status)  \(.url)"'
+            echo
+          done
