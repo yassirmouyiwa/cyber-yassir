@@ -1,5 +1,5 @@
 /**
- * SEUL fichier à éditer pour brancher tes infos réelles.
+ * SEUL fichier à éditer pour brancher mes infos réelles.
  * Toute valeur inconnue est laissée à `null` avec un TODO clair —
  * jamais de faux lien, jamais de placeholder inventé sur le site.
  */
@@ -31,12 +31,12 @@ export interface TimelineEntry {
 
 export const SITE = {
   /* ── identité ─────────────────────────────────────────────── */
-  name: 'Y455ir',
+  name: 'Y4551r',
   displayName: 'Yassir Mouyiwa',
   handle: 'yassirmouyiwa',
   headline: {
-    fr: 'Étudiant cybersécurité & systèmes embarqués — offensive security / pentest',
-    en: 'Cybersecurity & embedded systems student — offensive security / pentest',
+    fr: 'Étudiant cybersécurité — offensive security / pentest',
+    en: 'Cybersecurity student — offensive security / pentest',
   } satisfies Localized,
   tagline: {
     fr: 'Je casse des systèmes pour comprendre comment les défendre. Writeups de labs, projets d’outillage, notes de terrain.',
@@ -50,8 +50,8 @@ export const SITE = {
 
   /* ── SEO / OG ─────────────────────────────────────────────── */
   defaultOgTitle: {
-    fr: 'Y455ir — Offensive Security',
-    en: 'Y455ir — Offensive Security',
+    fr: 'Y4551r — Offensive Security',
+    en: 'Y4551r — Offensive Security',
   } satisfies Localized,
   defaultOgDescription: {
     fr: 'Portfolio & writeups pentest / offensive security. Hack The Box, TryHackMe, PortSwigger, projets.',
@@ -91,8 +91,8 @@ export const SITE = {
     {
       title: 'SQL Injection',
       description: {
-        fr: 'Chaînes UNION / blind boolean / time-based, contournements WAF, extraction et pivot.',
-        en: 'UNION / blind boolean / time-based chains, WAF bypasses, extraction and pivot.',
+        fr: 'Chaînes UNION / blind boolean / time-based, contournements WAF.',
+        en: 'UNION / blind boolean / time-based chains, WAF bypasses.',
       },
     },
     {
@@ -105,22 +105,22 @@ export const SITE = {
     {
       title: 'Web exploitation',
       description: {
-        fr: 'IDOR, SSRF.',
-        en: 'IDOR, SSRF.',
+        fr: 'IDOR, SSRF, XXE, LFI/RFI, RCE, file upload,.',
+        en: 'IDOR, SSRF, XXE, LFI/RFI, RCE, file upload,.',
+      },
+    },
+    {
+      title: 'Deserialization',
+      description: {
+        fr: 'PHP unserialize() /  Python pickle.load().',
+        en: 'PHP unserialize() / Python pickle.load().',
       },
     },
     {
       title: 'Linux privesc',
       description: {
-        fr: 'SUID/GTFOBins, sudo mal configuré, cron, capabilities, kernel exploits ciblés.',
-        en: 'SUID/GTFOBins, misconfigured sudo, cron, capabilities, targeted kernel exploits.',
-      },
-    },
-    {
-      title: 'Systèmes embarqués',
-      description: {
-        fr: 'Analyse firmware, UART/JTAG.',
-        en: 'Firmware analysis, UART/JTAG.',
+        fr: 'SUID/GTFOBins, sudo mal configuré, cron.',
+        en: 'SUID/GTFOBins, misconfigured sudo, cron.',
       },
     },
   ] satisfies Speciality[],
