@@ -46,7 +46,7 @@ export const SITE = {
   email: 'yassirmoussa754@gmail.com',
 
   /* ── URL de prod (Cloudflare Pages) ───────────────────────── */
-  url: 'https://cyber-yassir.pages.dev',
+  url: 'https://cyber-yassir.com',
 
   /* ── SEO / OG ─────────────────────────────────────────────── */
   defaultOgTitle: {

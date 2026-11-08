@@ -68,6 +68,12 @@ const dict = {
     'projects.empty.title': "Bientôt les premiers projets ici.",
     'projects.empty.desc':
       "Les repos publiables arrivent.",
+    'projects.count.one': 'projet',
+    'projects.count.other': 'projets',
+    'projects.soon': 'Bientôt',
+    'projects.in_project': 'Dans ce projet',
+    'projects.overview': 'Présentation',
+    'projects.repo': 'Voir le dépôt',
 
     'certifications.title': 'Certifications',
     'certifications.desc':
@@ -148,6 +154,12 @@ const dict = {
     'projects.empty.title': 'First projects landing here soon.',
     'projects.empty.desc':
       'Publishable repos are on the way.',
+    'projects.count.one': 'project',
+    'projects.count.other': 'projects',
+    'projects.soon': 'Coming soon',
+    'projects.in_project': 'In this project',
+    'projects.overview': 'Overview',
+    'projects.repo': 'View repository',
 
     'certifications.title': 'Certifications',
     'certifications.desc':

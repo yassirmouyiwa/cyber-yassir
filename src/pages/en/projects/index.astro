@@ -1,21 +1,25 @@
 ---
 /**
- * /projects — grille de ProjectCard.
+ * /projects — une carte rectangulaire par catégorie (WEB, AD, RÉSEAUX…).
+ * Les catégories se déclarent dans src/config/project-categories.ts ;
+ * une catégorie sans projet s'affiche en pointillés « Bientôt ».
  * Fichier miroir : /en/projects/index.astro (identique — locale déduite de l'URL).
  */
-import { getCollection } from 'astro:content';
 import BaseLayout from '../../../layouts/BaseLayout.astro';
-import ProjectCard from '../../../components/ProjectCard.astro';
-import EmptyState from '../../../components/EmptyState.astro';
+import CategoryCard from '../../../components/CategoryCard.astro';
 import { getLocale, useTranslations } from '../../../i18n/ui.ts';
+import { getProjectTree } from '../../../lib/projects.ts';
 
 const locale = getLocale(Astro.url);
 const t = useTranslations(locale);
 const prefix = locale === 'en' ? '/en' : '';
 
-const projects = (await getCollection('projects')).sort(
-  (a, b) => b.data.date.getTime() - a.data.date.getTime(),
-);
+const categories = await getProjectTree();
+
+const countLabel = (n: number) =>
+  n === 0
+    ? t('projects.soon')
+    : `${n} ${n === 1 ? t('projects.count.one') : t('projects.count.other')}`;
 ---
 
 <BaseLayout title={t('projects.title')} description={t('projects.desc')}>
@@ -26,27 +30,15 @@ const projects = (await getCollection('projects')).sort(
       {t('projects.desc')}
     </p>
 
-    {projects.length > 0 ? (
-      <div class="grid gap-4 md:grid-cols-2">
-        {projects.map((p) => (
-          <ProjectCard
-            title={p.data.title}
-            description={p.data.description}
-            stack={p.data.stack}
-            repoUrl={p.data.repo_url}
-            status={p.data.status}
-            featured={p.data.featured}
-          />
-        ))}
-      </div>
-    ) : (
-      <EmptyState
-        icon="grid"
-        title={t('projects.empty.title')}
-        description={t('projects.empty.desc')}
-        ctaLabel={locale === 'fr' ? 'Mes writeups en attendant' : 'My writeups meanwhile'}
-        ctaHref={`${prefix}/writeups`}
-      />
-    )}
+    <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+      {categories.map((c) => (
+        <CategoryCard
+          label={c.label}
+          description={c.description[locale]}
+          countLabel={countLabel(c.projects.length)}
+          href={c.projects.length > 0 ? `${prefix}/projects/${c.slug}/` : undefined}
+        />
+      ))}
+    </div>
   </section>
 </BaseLayout>

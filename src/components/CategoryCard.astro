@@ -1,0 +1,54 @@
+---
+/**
+ * Carte de catégorie de la page /projects — grand rectangle : nom, description, compteur.
+ * Sans `href` (catégorie vide), la carte est en pointillés, non cliquable, avec « Bientôt ».
+ */
+interface Props {
+  label: string;
+  description?: string;
+  /** Texte du compteur, déjà localisé (ex. « 3 projets »). */
+  countLabel: string;
+  href?: string;
+}
+
+const { label, description, countLabel, href } = Astro.props;
+const Outer = href ? 'a' : 'div';
+---
+
+<Outer
+  {...(href ? { href } : {})}
+  class:list={[
+    'group relative flex min-h-44 flex-col justify-between p-6 md:p-7',
+    href
+      ? 'card'
+      : 'rounded-card border border-dashed border-border bg-surface/40 text-text-faint',
+  ]}
+>
+  <div>
+    <h2
+      class:list={[
+        'font-serif text-3xl leading-tight mb-2 transition-colors',
+        href ? 'text-text group-hover:text-accent' : 'text-text-muted',
+      ]}
+    >
+      {label}
+    </h2>
+    {description && (
+      <p class="text-[0.95rem] leading-relaxed max-w-sm text-text-muted">{description}</p>
+    )}
+  </div>
+
+  <div class="mt-6 flex items-center justify-between eyebrow">
+    <span>{countLabel}</span>
+    {href && (
+      <svg
+        aria-hidden="true"
+        class="text-text-faint transition-all duration-150 group-hover:text-accent group-hover:translate-x-0.5"
+        width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+        stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+      >
+        <line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/>
+      </svg>
+    )}
+  </div>
+</Outer>

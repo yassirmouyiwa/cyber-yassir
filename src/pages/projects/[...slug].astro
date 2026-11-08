@@ -1,0 +1,90 @@
+---
+/**
+ * Routes dynamiques de /projects/** générées depuis src/content/projects/ :
+ *   /projects/web/                        → liste des projets de la catégorie
+ *   /projects/web/sqli/                   → projet mono-fichier   (web/sqli.md)
+ *   /projects/web/deserialisation/        → fiche principale      (web/deserialisation/index.md)
+ *   /projects/web/deserialisation/foo/    → page secondaire       (web/deserialisation/foo.md)
+ * Fichier miroir : /en/projects/[...slug].astro (identique — locale déduite de l'URL).
+ */
+import type { GetStaticPaths } from 'astro';
+import { render } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import ProjectLayout from '../../layouts/ProjectLayout.astro';
+import ProjectCard from '../../components/ProjectCard.astro';
+import { getLocale, useTranslations } from '../../i18n/ui.ts';
+import { getProjectTree, type Category, type Project, type ProjectEntry } from '../../lib/projects.ts';
+
+type PageProps =
+  | { kind: 'category'; category: Category }
+  | { kind: 'project'; category: Category; project: Project; current: ProjectEntry };
+
+export const getStaticPaths = (async () => {
+  const tree = await getProjectTree();
+  const paths: { params: { slug: string }; props: PageProps }[] = [];
+
+  for (const category of tree) {
+    if (category.projects.length === 0) continue; // catégorie vide : pas de page
+
+    paths.push({
+      params: { slug: category.slug },
+      props: { kind: 'category', category },
+    });
+
+    for (const project of category.projects) {
+      for (const current of [project.entry, ...project.pages]) {
+        paths.push({
+          params: { slug: current.id },
+          props: { kind: 'project', category, project, current },
+        });
+      }
+    }
+  }
+  return paths;
+}) satisfies GetStaticPaths;
+
+const props = Astro.props as PageProps;
+
+const locale = getLocale(Astro.url);
+const t = useTranslations(locale);
+const base = `${locale === 'en' ? '/en' : ''}/projects`;
+
+const Content = props.kind === 'project' ? (await render(props.current)).Content : null;
+---
+
+{props.kind === 'category' ? (
+  <BaseLayout
+    title={`${props.category.label} — ${t('projects.title')}`}
+    description={props.category.description[locale] || t('projects.desc')}
+  >
+    <section class="container-page pt-12 pb-24">
+      <nav class="mb-8 eyebrow" aria-label="Fil d’Ariane">
+        <a href={base} class="text-text-muted hover:text-accent transition-colors">← {t('projects.title')}</a>
+      </nav>
+
+      <h1 class="display text-4xl md:text-6xl mb-6">{props.category.label}</h1>
+      {props.category.description[locale] && (
+        <p class="text-lg text-text-muted leading-relaxed max-w-2xl mb-12">
+          {props.category.description[locale]}
+        </p>
+      )}
+
+      <div class="grid gap-4 md:grid-cols-2">
+        {props.category.projects.map((p) => (
+          <ProjectCard
+            href={`${base}/${p.slug}/`}
+            title={p.entry.data.title}
+            description={p.entry.data.description}
+            stack={p.entry.data.stack}
+            status={p.entry.data.status}
+            featured={p.entry.data.featured}
+          />
+        ))}
+      </div>
+    </section>
+  </BaseLayout>
+) : (
+  <ProjectLayout category={props.category} project={props.project} current={props.current}>
+    {Content && <Content />}
+  </ProjectLayout>
+)}

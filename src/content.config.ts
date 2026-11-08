@@ -44,11 +44,13 @@ const projects = defineCollection({
   schema: z.object({
     title: z.string().min(2),
     description: z.string().min(10),
-    stack: z.array(z.string()).min(1),
+    stack: z.array(z.string()).default([]),
     repo_url: z.string().url().optional(),
     date: z.coerce.date(),
     featured: z.boolean().default(false),
     status: z.enum(['Active', 'Archivé', 'WIP']).default('Active'),
+    // Ordre d'affichage des pages d'un projet-dossier (menu latéral). Plus petit = plus haut.
+    order: z.number().optional(),
   }),
 });
 
