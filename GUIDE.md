@@ -343,7 +343,7 @@ Checklist éditoriale :
 
 ### Initialiser Git une seule fois
 
-Le workspace n’est **pas encore un dépôt Git**. Depuis son dossier :
+Le workspace est désormais initialisé et rattaché à `cyber-yassir`. **Ne répète pas ces commandes dans le dépôt actuel.** Pour initialiser un autre workspace destiné à un nouveau dépôt vide :
 
 ```bash
 cd /home/y4551r/.cline/data/workspaces/chat/cybersecurity-portfolio
@@ -374,6 +374,31 @@ git commit -m "Initial portfolio rebuild"
 ```
 
 Les fichiers `node_modules/`, `dist/`, `.astro/` et `.env*` sont déjà ignorés. Ne force pas leur ajout avec `git add -f`.
+
+### Rattacher une reconstruction au dépôt existant
+
+Pour conserver l’historique, les secrets Cloudflare et le domaine du repo `cyber-yassir`, utilise cette méthode qui ne tente pas de remplacer les fichiers locaux par un checkout :
+
+```bash
+git init -b main
+git remote add origin git@github.com:yassirmouyiwa/cyber-yassir.git
+git fetch origin
+git reset origin/main
+```
+
+Le `git reset` sans option place HEAD et l’index sur l’ancien `main`, mais conserve les fichiers de la reconstruction dans le working tree. Ensuite :
+
+```bash
+npm run hooks:install
+npm run build
+npm run check:links
+git add .
+git commit -m "Rebuild bilingual cybersecurity portfolio"
+git branch -m rebuild-portfolio
+git push -u origin rebuild-portfolio
+```
+
+Ouvre ensuite la Pull Request vers `main`. Ne fais pas `git switch -c ... origin/main` lorsque les mêmes fichiers existent déjà comme fichiers non suivis : Git refuserait le checkout pour ne pas les écraser.
 
 ### Connecter GitHub
 
