@@ -1,0 +1,27 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import SocialIcon from '../SocialIcon.astro';
+import { SITE } from '../../config/site.ts';
+import { getLocale } from '../../i18n/ui.ts';
+const locale = getLocale(Astro.url);
+const prefix = locale === 'en' ? '/en' : '';
+const fr = locale === 'fr';
+---
+<BaseLayout title={fr ? 'À propos' : 'About'} description={`${fr ? 'À propos de' : 'About'} ${SITE.displayName}.`}>
+  <section class="about-hero shell">
+    <div class="about-copy"><p class="section-index">01 / {fr ? 'PROFIL' : 'PROFILE'}</p><h1>{fr ? 'Je casse pour' : 'I break things'}<br/><em>{fr ? 'comprendre.' : 'to understand.'}</em></h1><p class="about-lead">{fr ? 'Étudiant en cybersécurité basé au Maroc, je concentre mon apprentissage sur la sécurité offensive : pentest web, exploitation et escalade de privilèges.' : 'Morocco-based cybersecurity student focused on offensive security: web pentesting, exploitation and privilege escalation.'}</p><p>{fr ? 'Ce portfolio rassemble mes rapports de labs, mes expérimentations et les environnements que je construis moi-même. Chaque projet documente non seulement ce qui fonctionne, mais aussi pourquoi — et comment corriger la faille.' : 'This portfolio brings together my lab reports, experiments and hand-built environments. Every project documents not only what works, but why—and how to fix the weakness.'}</p><div class="hero-actions"><a class="button button-primary" href={`mailto:${SITE.email}`}>{fr ? 'Me contacter' : 'Get in touch'}<span>↗</span></a><a class="text-link" href={`${prefix}/projects`}>{fr ? 'Voir mes projets' : 'See my projects'}<span>→</span></a></div></div>
+    <aside class="identity-card"><div class="identity-top"><span>IDENTITY / Y4551r</span><span class="status-dot"></span></div><div class="identity-photo"><img src={SITE.avatarPath} alt={SITE.displayName} width="420" height="420"/><span class="photo-corner top-left"></span><span class="photo-corner bottom-right"></span><div class="identity-scan"></div></div><h2>{SITE.displayName}</h2><p>@{SITE.handle}</p><dl><div><dt>ROLE</dt><dd>OFFENSIVE SECURITY · STUDENT</dd></div><div><dt>BASE</dt><dd>{SITE.location.toUpperCase()}</dd></div><div><dt>SCOPE</dt><dd>WEB · AD · LINUX</dd></div></dl></aside>
+  </section>
+
+  <section class="about-principles"><div class="shell"><p class="section-index">02 / METHOD</p><div class="principle-grid">
+    <article><span>01</span><h3>{fr ? 'Construire avant d’attaquer' : 'Build before attacking'}</h3><p>{fr ? 'Déployer les environnements à la main permet de comprendre les mécanismes avant de chercher leurs failles.' : 'Hand-building environments reveals the mechanisms before looking for their weaknesses.'}</p></article>
+    <article><span>02</span><h3>{fr ? 'Prouver, pas supposer' : 'Prove, don’t assume'}</h3><p>{fr ? 'Chaque étape s’appuie sur une commande, une capture ou un résultat reproductible.' : 'Every step is backed by a command, capture or reproducible result.'}</p></article>
+    <article><span>03</span><h3>{fr ? 'Documenter la défense' : 'Document the defense'}</h3><p>{fr ? 'Une exploitation utile se termine par une explication du risque et des pistes de remédiation.' : 'Useful exploitation ends with risk context and actionable remediation.'}</p></article>
+  </div></div></section>
+
+  <section class="home-section shell"><div class="section-heading"><div><p class="section-index">03 / CAPABILITIES</p><h2>{fr ? 'Compétences pratiquées' : 'Practised skills'}<span>.</span></h2></div></div><div class="skills-table">{SITE.specialities.map((skill, index) => <div><span>0{index + 1}</span><h3>{skill.title}</h3><p>{skill.description[locale].replace(',.', '.')}</p><i>LAB_VALIDATED</i></div>)}</div></section>
+
+  <section class="journey-section shell"><div><p class="section-index">04 / JOURNEY</p><h2>{fr ? 'Progression en cours' : 'Work in progress'}<span>.</span></h2><p>{fr ? 'Les statuts affichés distinguent clairement les certifications obtenues des parcours encore en préparation.' : 'Statuses clearly separate earned certifications from tracks still in preparation.'}</p><a class="text-link" href={`${prefix}/certifications`}>{fr ? 'Toutes les certifications' : 'All certifications'}<span>↗</span></a></div><ol class="journey-list">{SITE.timeline.map((entry) => <li><span class="journey-dot"></span><time>{entry.year[locale]}</time><h3>{entry.title[locale]}</h3><p>{entry.description[locale]}</p></li>)}</ol></section>
+
+  <section class="contact-section" id="contact"><div class="shell contact-inner"><p class="section-index">05 / CONTACT</p><h2>{fr ? 'Échangeons technique.' : 'Let’s talk technical.'}</h2><p>{fr ? 'Pour un stage, une collaboration ou un retour sur mes projets.' : 'For an internship, collaboration or feedback on my work.'}</p><a class="button button-primary" href={`mailto:${SITE.email}`}>{SITE.email}<span>↗</span></a><div class="contact-socials">{SITE.socials.map((social) => <a href={social.href} target="_blank" rel="noopener noreferrer"><SocialIcon icon={social.icon} size={15} />{social.label}<span>↗</span></a>)}</div></div></section>
+</BaseLayout>

@@ -1,0 +1,29 @@
+---
+import { getLocale } from '../i18n/ui.ts';
+interface Props { compact?: boolean; }
+const { compact = false } = Astro.props;
+const fr = getLocale(Astro.url) === 'fr';
+---
+<div class:list={["attack-graph", compact && "attack-graph--compact"]} aria-label={fr ? 'Méthodologie : reconnaissance, accès initial, élévation de privilèges, documentation' : 'Methodology: reconnaissance, initial access, privilege escalation and documentation'}>
+  <div class="graph-top"><span>ATTACK_PATH / 004</span><span class="graph-live"><i></i> LAB ENVIRONMENT</span></div>
+  <div class="graph-canvas">
+    <svg viewBox="0 0 520 310" role="img" aria-label={fr ? "Chaîne d'attaque d'un laboratoire" : 'Lab attack chain'}>
+      <defs>
+        <linearGradient id="pathGlow" x1="0" x2="1"><stop offset="0" stop-color="#657066"/><stop offset=".5" stop-color="#c7f36b"/><stop offset="1" stop-color="#65d9ce"/></linearGradient>
+        <filter id="glow"><feGaussianBlur stdDeviation="4" result="blur"/><feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+      </defs>
+      <g class="graph-grid" stroke="currentColor" stroke-width=".5" opacity=".16">
+        {Array.from({ length: 11 }, (_, i) => <line x1={i * 52} y1="0" x2={i * 52} y2="310" />)}
+        {Array.from({ length: 7 }, (_, i) => <line x1="0" y1={i * 52} x2="520" y2={i * 52} />)}
+      </g>
+      <path class="graph-path ghost" d="M62 208 C130 208 105 92 185 92 S245 224 320 224 S370 92 454 92" fill="none" stroke="url(#pathGlow)" stroke-width="2" stroke-dasharray="4 7" />
+      <path class="graph-path active" d="M62 208 C130 208 105 92 185 92 S245 224 320 224 S370 92 454 92" fill="none" stroke="url(#pathGlow)" stroke-width="1.5" />
+      <g class="graph-node node-one" transform="translate(62 208)"><circle r="22" class="node-ring"/><circle r="5" class="node-core"/><text x="0" y="43" text-anchor="middle">RECON</text><text x="0" y="58" text-anchor="middle" class="node-sub">enumerate</text></g>
+      <g class="graph-node node-two" transform="translate(185 92)"><circle r="22" class="node-ring"/><circle r="5" class="node-core"/><text x="0" y="-35" text-anchor="middle">FOOTHOLD</text><text x="0" y="-49" text-anchor="middle" class="node-sub">initial access</text></g>
+      <g class="graph-node node-three" transform="translate(320 224)"><circle r="22" class="node-ring"/><circle r="5" class="node-core"/><text x="0" y="43" text-anchor="middle">PRIVESC</text><text x="0" y="58" text-anchor="middle" class="node-sub">escalate</text></g>
+      <g class="graph-node node-four" transform="translate(454 92)" filter="url(#glow)"><circle r="25" class="node-ring final"/><circle r="6" class="node-core final"/><path d="M-5 0l4 4 8-10" fill="none" stroke="#0b0e0c" stroke-width="2"/><text x="0" y="-38" text-anchor="middle">REPORT</text><text x="0" y="-52" text-anchor="middle" class="node-sub">document</text></g>
+    </svg>
+    <span class="graph-coordinate coordinate-a">192.168.10.0/24</span><span class="graph-coordinate coordinate-b">CORP.LAB</span>
+  </div>
+  <div class="graph-bottom"><span><i></i> ISOLATED / AUTHORIZED</span><span>METHOD &gt; NOISE</span></div>
+</div>

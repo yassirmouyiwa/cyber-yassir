@@ -1,0 +1,8 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { getLocale, useTranslations } from '../../i18n/ui.ts';
+const locale = getLocale(Astro.url);
+const t = useTranslations(locale);
+const home = locale === 'en' ? '/en/' : '/';
+---
+<BaseLayout title={t('404.title')} description={t('404.desc')} noindex><section class="not-found shell"><div class="error-code"><span>4</span><i></i><span>4</span></div><p class="section-index">ERROR / ROUTE_NOT_FOUND</p><h1>{t('404.title')}</h1><p>{t('404.desc')}</p><div class="hero-actions"><a class="button button-primary" href={home}>{t('404.home')}<span>↗</span></a><a class="text-link" href={`${locale === 'en' ? '/en' : ''}/writeups`}>{t('nav.writeups')}<span>→</span></a></div></section></BaseLayout>

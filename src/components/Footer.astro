@@ -1,60 +1,23 @@
 ---
-/**
- * Footer — locale-aware.
- */
 import { SITE } from '../config/site.ts';
 import SocialIcon from './SocialIcon.astro';
-import { getLocale, useTranslations } from '../i18n/ui.ts';
-
+import { getLocale } from '../i18n/ui.ts';
 const locale = getLocale(Astro.url);
-const t = useTranslations(locale);
 const year = new Date().getFullYear();
+const prefix = locale === 'en' ? '/en' : '';
 ---
-
-<footer class="mt-32 border-t border-border">
-  <div class="container-page py-12 grid gap-10 md:grid-cols-3 text-sm">
-    <div>
-      <p class="font-serif text-xl text-text mb-2">{SITE.displayName}</p>
-      <p class="text-text-muted leading-relaxed max-w-xs">
-        {SITE.tagline[locale]}
-      </p>
+<footer class="site-footer">
+  <div class="footer-shell">
+    <div class="footer-top">
+      <a href={locale === 'en' ? '/en/' : '/'} class="footer-signature">Y4551r<span>.</span></a>
+      <p>{locale === 'fr' ? 'Notes offensives. Réflexes défensifs.' : 'Offensive notes. Defensive instincts.'}</p>
+      <a class="footer-mail" href={`mailto:${SITE.email}`}>{SITE.email}<span>↗</span></a>
     </div>
-
-    <div>
-      <p class="eyebrow mb-3">{t('footer.links')}</p>
-      <ul class="space-y-1.5 list-none p-0 m-0">
-        {SITE.socials.map((s) => (
-          <li>
-            <a
-              href={s.href}
-              target="_blank"
-              rel="noopener noreferrer"
-              class="inline-flex items-center gap-2 text-text-muted hover:text-accent transition-colors"
-            >
-              {s.icon && <SocialIcon icon={s.icon} size={14} />}
-              {s.label} <span aria-hidden="true" class="text-text-faint">↗</span>
-            </a>
-          </li>
-        ))}
-        <li>
-          <a href="/rss.xml" class="text-text-muted hover:text-accent transition-colors">
-            {t('footer.rss')}
-          </a>
-        </li>
-      </ul>
+    <div class="footer-grid">
+      <div><p class="footer-label">{locale === 'fr' ? 'Navigation' : 'Navigate'}</p><a href={`${prefix}/projects`}>{locale === 'fr' ? 'Projets' : 'Projects'}</a><a href={`${prefix}/writeups`}>Writeups</a><a href={`${prefix}/certifications`}>Certifications</a><a href={`${prefix}/now`}>Now</a></div>
+      <div><p class="footer-label">{locale === 'fr' ? 'Réseaux' : 'Elsewhere'}</p>{SITE.socials.map((social) => <a href={social.href} target="_blank" rel="noopener noreferrer"><SocialIcon icon={social.icon} size={13} />{social.label}<span>↗</span></a>)}</div>
+      <div class="footer-colophon"><p class="footer-label">Colophon</p><p>{locale === 'fr' ? 'Conçu comme un journal de terrain. Statique, bilingue, sans tracker.' : 'Designed as a field journal. Static, bilingual, no trackers.'}</p></div>
     </div>
-
-    <div>
-      <p class="eyebrow mb-3">{t('footer.contact')}</p>
-      <a
-        href={`mailto:${SITE.email}`}
-        class="font-mono text-xs text-text hover:text-accent transition-colors break-all"
-      >
-        {SITE.email}
-      </a>
-      <p class="mt-6 text-text-faint text-xs">
-        © {year} · {t('footer.tagline')}
-      </p>
-    </div>
+    <div class="footer-bottom"><span>© {year} {SITE.displayName}</span><span>{SITE.location} · 33.5731° N, 7.5898° W</span><a href={`${prefix}/rss.xml`}>RSS ↗</a></div>
   </div>
 </footer>

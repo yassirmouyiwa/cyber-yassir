@@ -1,0 +1,93 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import AttackGraph from '../AttackGraph.astro';
+import WriteupCard from '../WriteupCard.astro';
+import SocialIcon from '../SocialIcon.astro';
+import { SITE } from '../../config/site.ts';
+import { getLocale } from '../../i18n/ui.ts';
+import { getLocalizedWriteups } from '../../lib/content.ts';
+import { getProjectTree } from '../../lib/projects.ts';
+
+const locale = getLocale(Astro.url);
+const prefix = locale === 'en' ? '/en' : '';
+const writeups = await getLocalizedWriteups(locale);
+const categories = await getProjectTree(locale);
+const projects = categories.flatMap((category) => category.projects.map((project) => ({ ...project, label: category.label })));
+const certifications = await getCollection('certifications');
+const obtained = certifications.filter((cert) => cert.data.status === 'Obtenue').length;
+const copy = {
+  fr: {
+    kicker: 'Cybersécurité offensive · Maroc',
+    intro: 'J’explore les systèmes, je démontre les failles et je documente le chemin — pour mieux comprendre comment les défendre.',
+    work: 'Projets sélectionnés', workSub: 'Labs construits à la main, protocoles décortiqués, vulnérabilités expliquées.',
+    allWork: 'Tous les projets', notes: 'Derniers writeups', notesSub: 'Des accès initiaux à l’élévation de privilèges : le raisonnement, les preuves et la remédiation.',
+    allNotes: 'Toutes les notes', expertise: 'Terrain de jeu', expertiseSub: 'Les techniques que je pratique dans des environnements isolés et autorisés.',
+    cert: 'Apprendre. Valider. Recommencer.', certText: 'Un parcours construit autour de la pratique offensive, de la rigueur technique et du reporting.',
+    contact: 'Un challenge à décortiquer ?', contactText: 'Stage, collaboration ou simple échange technique : parlons-en.', cta: 'Démarrer une conversation',
+  },
+  en: {
+    kicker: 'Offensive security · Morocco',
+    intro: 'I explore systems, demonstrate vulnerabilities and document the path—to better understand how to defend them.',
+    work: 'Selected work', workSub: 'Hand-built labs, protocols taken apart, vulnerabilities explained.',
+    allWork: 'All projects', notes: 'Latest writeups', notesSub: 'From initial access to privilege escalation: reasoning, evidence and remediation.',
+    allNotes: 'All field notes', expertise: 'Playing field', expertiseSub: 'Techniques I practise in isolated, authorized environments.',
+    cert: 'Learn. Validate. Repeat.', certText: 'A path built around offensive practice, technical rigour and reporting.',
+    contact: 'A challenge to take apart?', contactText: 'Internship, collaboration or a technical conversation: let’s talk.', cta: 'Start a conversation',
+  },
+}[locale];
+---
+<BaseLayout description={SITE.tagline[locale]}>
+  <section class="home-hero shell">
+    <div class="hero-copy">
+      <p class="hero-kicker"><span class="status-dot"></span>{copy.kicker}<span class="hero-edition">PORTFOLIO / 2026</span></p>
+      <h1><span>{locale === 'fr' ? 'Comprendre' : 'Understand'}</span><br/><em>{locale === 'fr' ? 'l’attaque.' : 'the attack.'}</em><br/><span>{locale === 'fr' ? 'Renforcer la défense.' : 'Strengthen defense.'}</span></h1>
+      <div class="hero-intro"><span class="hero-rule"></span><p>{copy.intro}</p></div>
+      <div class="hero-actions"><a class="button button-primary" href={`${prefix}/projects`}>{locale === 'fr' ? 'Explorer mes projets' : 'Explore my work'}<span>↗</span></a><a class="text-link" href={`${prefix}/writeups`}>{locale === 'fr' ? 'Lire les writeups' : 'Read the writeups'}<span>→</span></a></div>
+    </div>
+    <div class="hero-visual"><AttackGraph /><div class="hero-visual-caption"><span>YASSIR MOUYIWA</span><span>OFFENSIVE SECURITY / STUDENT</span></div></div>
+  </section>
+
+  <section class="signal-bar" aria-label={locale === 'fr' ? 'Contenu du portfolio' : 'Portfolio contents'}>
+    <div class="shell signal-grid">
+      <div><strong>{String(projects.length).padStart(2, '0')}</strong><span>{locale === 'fr' ? 'projets documentés' : 'documented projects'}</span></div>
+      <div><strong>{String(writeups.length).padStart(2, '0')}</strong><span>{locale === 'fr' ? 'rapports de terrain' : 'field reports'}</span></div>
+      <div><strong>{String(obtained).padStart(2, '0')}</strong><span>{locale === 'fr' ? 'certification obtenue' : 'certification earned'}</span></div>
+      <div class="signal-focus"><span>{locale === 'fr' ? 'FOCUS ACTUEL' : 'CURRENT FOCUS'}</span><strong>AD · WEB · PRIVESC</strong></div>
+    </div>
+  </section>
+
+  <section class="home-section shell" id="projects">
+    <div class="section-heading"><div><p class="section-index">01 / {locale === 'fr' ? 'EXPÉRIMENTATIONS' : 'EXPERIMENTS'}</p><h2>{copy.work}<span>.</span></h2><p>{copy.workSub}</p></div><a class="text-link" href={`${prefix}/projects`}>{copy.allWork}<span>↗</span></a></div>
+    <div class="project-features">
+      {projects.map((project, index) => <a class="project-feature" href={`${prefix}/projects/${project.slug}/`}>
+        <div class:list={["project-feature-visual", `visual-${project.category}`]}><span class="project-number">0{index + 1}</span><div class="project-symbol" aria-hidden="true">{project.category === 'ad' ? <><i></i><i></i><i></i><b></b></> : <><i></i><b>{'{ }'}</b></>}</div><span class="project-category">{project.label} / SECURITY</span></div>
+        <div class="project-feature-body"><div class="project-meta"><span>{project.entry.data.status}</span><span>{project.entry.data.date.getFullYear()}</span></div><h3>{project.entry.data.title}</h3><p>{project.entry.data.description}</p><div class="project-stack">{project.entry.data.stack.slice(0, 4).map((item) => <span>{item}</span>)}</div><span class="project-open">{locale === 'fr' ? 'OUVRIR LE PROJET' : 'OPEN PROJECT'} <b>↗</b></span></div>
+      </a>)}
+    </div>
+  </section>
+  <section class="home-section home-section--tinted">
+    <div class="shell">
+      <div class="section-heading"><div><p class="section-index">02 / FIELD NOTES</p><h2>{copy.notes}<span>.</span></h2><p>{copy.notesSub}</p></div><a class="text-link" href={`${prefix}/writeups`}>{copy.allNotes}<span>↗</span></a></div>
+      <div class="writeup-list">{writeups.slice(0, 3).map((entry, index) => <WriteupCard href={`${prefix}/writeups/${entry.id}/`} title={entry.data.title} platform={entry.data.platform} difficulty={entry.data.difficulty} date={entry.data.date} summary={entry.data.summary} tags={entry.data.tags} status={entry.data.status} os={entry.data.os} index={index + 1} />)}</div>
+    </div>
+  </section>
+
+  <section class="home-section shell expertise-section">
+    <div class="section-heading"><div><p class="section-index">03 / CAPABILITIES</p><h2>{copy.expertise}<span>.</span></h2><p>{copy.expertiseSub}</p></div></div>
+    <div class="expertise-grid">
+      {SITE.specialities.map((speciality, index) => <article class="expertise-item"><span class="expertise-index">0{index + 1}</span><div class="expertise-icon" aria-hidden="true"><span></span><span></span><span></span></div><h3>{speciality.title}</h3><p>{speciality.description[locale].replace(',.', '.')}</p><span class="expertise-line"></span></article>)}
+    </div>
+  </section>
+
+  <section class="credential-feature shell">
+    <div class="credential-stamp" aria-hidden="true"><span>VERIFIED</span><strong>{String(obtained).padStart(2, '0')}</strong><span>CREDENTIAL</span></div>
+    <div class="credential-copy"><p class="section-index">04 / CERTIFICATIONS</p><h2>{copy.cert}</h2><p>{copy.certText}</p><a class="text-link" href={`${prefix}/certifications`}>{locale === 'fr' ? 'Voir le parcours' : 'View the journey'}<span>↗</span></a></div>
+    <div class="credential-current"><span>{locale === 'fr' ? 'DERNIÈRE VALIDATION' : 'LATEST CREDENTIAL'}</span><strong>OCFA</strong><p>OPSWAT · 2026</p><i>{locale === 'fr' ? 'OBTENUE' : 'EARNED'}</i></div>
+  </section>
+
+  <section class="contact-section" id="contact">
+    <div class="shell contact-inner"><p class="section-index">05 / CONTACT</p><h2>{copy.contact}</h2><p>{copy.contactText}</p><a class="button button-primary" href={`mailto:${SITE.email}`}>{copy.cta}<span>↗</span></a><div class="contact-socials">{SITE.socials.map((social) => <a href={social.href} target="_blank" rel="noopener noreferrer"><SocialIcon icon={social.icon} size={15} />{social.label}<span>↗</span></a>)}</div></div>
+  </section>
+
+</BaseLayout>

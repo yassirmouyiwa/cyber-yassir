@@ -1,11 +1,9 @@
 import readingTimeLib from 'reading-time';
+import type { Locale } from '../i18n/ui.ts';
 
-/**
- * Wrapper simple : renvoie une chaîne courte type "6 min de lecture".
- * On centralise ici pour ne pas dupliquer la locale.
- */
-export function readingTime(body: string): string {
+/** Return a compact, localized reading-time label. */
+export function readingTime(body: string, locale: Locale = 'fr'): string {
   const stats = readingTimeLib(body ?? '');
   const minutes = Math.max(1, Math.round(stats.minutes));
-  return `${minutes} min de lecture`;
+  return locale === 'en' ? `${minutes} min read` : `${minutes} min de lecture`;
 }

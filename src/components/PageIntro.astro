@@ -1,0 +1,8 @@
+---
+interface Props { index: string; eyebrow: string; title: string; description: string; aside?: string; }
+const { index, eyebrow, title, description, aside } = Astro.props;
+---
+<header class="page-intro shell">
+  <div class="page-intro-main"><p class="section-index">{index} / {eyebrow}</p><h1>{title}<span>.</span></h1><p class="page-description">{description}</p></div>
+  <div class="page-intro-aside"><span>Y4551r / SECURITY NOTES</span>{aside && <strong>{aside}</strong>}<i></i></div>
+</header>

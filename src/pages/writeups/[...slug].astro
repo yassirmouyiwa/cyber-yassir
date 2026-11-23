@@ -5,13 +5,12 @@
  * Calcule prev/next : prev = plus ancien, next = plus récent (convention blog).
  */
 import type { GetStaticPaths } from 'astro';
-import { getCollection, render } from 'astro:content';
+import { render } from 'astro:content';
+import { getLocalizedWriteups } from '../../lib/content.ts';
 import WriteupLayout from '../../layouts/WriteupLayout.astro';
 
 export const getStaticPaths = (async () => {
-  const items = (await getCollection('writeups')).sort(
-    (a, b) => b.data.date.getTime() - a.data.date.getTime(),
-  );
+  const items = await getLocalizedWriteups('fr');
 
   return items.map((entry, i) => {
     const next = i > 0 ? items[i - 1] : null;   // plus récent

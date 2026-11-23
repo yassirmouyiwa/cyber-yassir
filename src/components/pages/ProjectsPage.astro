@@ -1,0 +1,18 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PageIntro from '../PageIntro.astro';
+import ProjectCard from '../ProjectCard.astro';
+import { getLocale } from '../../i18n/ui.ts';
+import { getProjectTree } from '../../lib/projects.ts';
+const locale = getLocale(Astro.url);
+const fr = locale === 'fr';
+const prefix = fr ? '' : '/en';
+const categories = await getProjectTree(locale);
+const projects = categories.flatMap((category) => category.projects.map((project) => ({ ...project, label: category.label })));
+---
+<BaseLayout title={fr ? 'Projets' : 'Projects'} description={fr ? 'Homelabs, études de vulnérabilités et expérimentations de sécurité offensive.' : 'Homelabs, vulnerability research and offensive-security experiments.'}>
+  <PageIntro index="01" eyebrow={fr ? 'EXPÉRIMENTATIONS' : 'EXPERIMENTS'} title={fr ? 'Projets' : 'Projects'} description={fr ? 'Des environnements construits pour comprendre les mécanismes, reproduire les attaques et documenter la défense.' : 'Environments built to understand mechanisms, reproduce attacks and document defense.'} aside={`${String(projects.length).padStart(2, '0')} ${fr ? 'PROJETS PUBLIÉS' : 'PUBLISHED PROJECTS'}`} />
+  <nav class="category-nav shell" aria-label={fr ? 'Catégories de projets' : 'Project categories'}><span>{fr ? 'EXPLORER PAR DOMAINE' : 'EXPLORE BY DOMAIN'}</span><div>{categories.map((category) => category.projects.length ? <a href={`${prefix}/projects/${category.slug}/`}>{category.label}<span>{String(category.projects.length).padStart(2, '0')}</span></a> : <span class="category-empty">{category.label}<span>00</span></span>)}</div></nav>
+  <section class="projects-catalog shell"><div class="catalog-heading"><span>{fr ? 'TOUS LES PROJETS' : 'ALL PROJECTS'}</span><span>{fr ? 'TRI : RÉCENTS' : 'SORT: RECENT'}</span></div><div class="project-grid">{projects.map((project, index) => <ProjectCard href={`${prefix}/projects/${project.slug}/`} title={project.entry.data.title} description={project.entry.data.description} stack={project.entry.data.stack} status={project.entry.data.status} featured={project.entry.data.featured} category={project.label} index={index + 1} />)}</div></section>
+  <section class="project-method shell"><div><p class="section-index">02 / APPROCHE</p><h2>{fr ? 'Le lab comme terrain de vérité.' : 'The lab as ground truth.'}</h2></div><ol><li><span>01</span><strong>{fr ? 'Construire' : 'Build'}</strong><p>{fr ? 'Une architecture isolée et maîtrisée.' : 'An isolated, controlled architecture.'}</p></li><li><span>02</span><strong>{fr ? 'Observer' : 'Observe'}</strong><p>{fr ? 'Les protocoles et hypothèses vérifiables.' : 'Protocols and testable hypotheses.'}</p></li><li><span>03</span><strong>{fr ? 'Exploiter' : 'Exploit'}</strong><p>{fr ? 'Une chaîne d’attaque reproductible.' : 'A reproducible attack chain.'}</p></li><li><span>04</span><strong>{fr ? 'Corriger' : 'Remediate'}</strong><p>{fr ? 'Des recommandations défensives concrètes.' : 'Concrete defensive recommendations.'}</p></li></ol></section>
+</BaseLayout>
