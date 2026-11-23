@@ -1,6 +1,6 @@
 # Yassir — Security Field Journal
 
-Independent redesign of `cyber-yassir`, built with Astro 5, TypeScript, Tailwind CSS 4 and MDX. The source portfolio is not modified.
+Bilingual offensive-security portfolio built with Astro 5, TypeScript, Tailwind CSS 4 and MDX. This rebuilt version uses the existing GitHub repository and Cloudflare Pages deployment workflow.
 
 **Guide complet en français : [GUIDE.md](./GUIDE.md)** — création de contenu, traduction, commandes, Git et déploiement.
 
