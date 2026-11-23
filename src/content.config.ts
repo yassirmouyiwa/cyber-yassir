@@ -64,6 +64,7 @@ const certifications = defineCollection({
     credential_url: z.string().url().optional(),
     logo: z.string().optional(),
     summary: z.string().optional(),
+    summary_en: z.string().optional(),
   }),
 });
 

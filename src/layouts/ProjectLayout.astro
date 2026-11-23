@@ -1,131 +1,29 @@
 ---
-/**
- * ProjectLayout — page d'un projet (fiche principale ou page secondaire d'un dossier).
- *
- *   ← Projets / WEB / <projet>        (fil d'Ariane)
- *   titre + description + status + stack + dépôt
- *   [menu « Dans ce projet » si le projet est un dossier] + contenu .md/.mdx
- */
 import type { CollectionEntry } from 'astro:content';
 import BaseLayout from './BaseLayout.astro';
-import Badge from '../components/Badge.astro';
-import TagList from '../components/TagList.astro';
 import { formatDate } from '../lib/format-date.ts';
-import { getLocale, useTranslations } from '../i18n/ui.ts';
+import { getLocale } from '../i18n/ui.ts';
 import type { Category, Project } from '../lib/projects.ts';
 import { SITE } from '../config/site.ts';
-
-interface Props {
-  category: Category;
-  project: Project;
-  current: CollectionEntry<'projects'>;
-}
-
+interface Props { category: Category; project: Project; current: CollectionEntry<'projects'>; }
 const { category, project, current } = Astro.props;
 const locale = getLocale(Astro.url);
-const t = useTranslations(locale);
-const base = `${locale === 'en' ? '/en' : ''}/projects`;
-
+const fr = locale === 'fr';
+const base = `${fr ? '' : '/en'}/projects`;
 const d = current.data;
 const main = project.entry.data;
 const isMain = current.id === project.entry.id;
-const hasPages = project.pages.length > 0;
 const menu = [project.entry, ...project.pages];
-
-const statusTone = { Active: 'neutral', Archivé: 'muted', WIP: 'warning' } as const;
 ---
-
-<BaseLayout
-  title={isMain ? d.title : `${d.title} — ${main.title}`}
-  description={d.description}
-  article={{
-    publishedTime: d.date.toISOString(),
-    author: SITE.displayName,
-    tags: main.stack,
-  }}
->
-  <article class="container-page pt-10 pb-24">
-    <nav class="mb-8 eyebrow flex flex-wrap items-center gap-x-2" aria-label="Fil d’Ariane">
-      <a href={base} class="text-text-muted hover:text-accent transition-colors">← {t('projects.title')}</a>
-      <span class="text-text-faint" aria-hidden="true">/</span>
-      <a href={`${base}/${category.slug}/`} class="text-text-muted hover:text-accent transition-colors">{category.label}</a>
-      {!isMain && (
-        <>
-          <span class="text-text-faint" aria-hidden="true">/</span>
-          <a href={`${base}/${project.slug}/`} class="text-text-muted hover:text-accent transition-colors">{main.title}</a>
-        </>
-      )}
-    </nav>
-
-    <header class="max-w-3xl mb-10">
-      {isMain && (
-        <div class="flex flex-wrap items-center gap-2 mb-5">
-          <Badge tone={statusTone[d.status]}>{d.status}</Badge>
-        </div>
-      )}
-
-      <h1 class="display text-4xl md:text-5xl mb-4">{d.title}</h1>
-      <p class="text-text-muted text-lg leading-relaxed max-w-2xl">{d.description}</p>
-
-      <div class="mt-6 flex flex-wrap items-center gap-x-4 gap-y-2 eyebrow">
-        <time datetime={formatDate(d.date, 'iso')}>{formatDate(d.date, 'long', locale)}</time>
-        {isMain && d.repo_url && (
-          <>
-            <span class="text-text-faint" aria-hidden="true">·</span>
-            <a
-              href={d.repo_url}
-              target="_blank"
-              rel="noopener noreferrer"
-              class="text-accent hover:underline underline-offset-4"
-            >
-              {t('projects.repo')}
-            </a>
-          </>
-        )}
-      </div>
-
-      {isMain && d.stack.length > 0 && (
-        <div class="mt-5">
-          <TagList tags={d.stack} max={10} />
-        </div>
-      )}
-    </header>
-
-    <div
-      class:list={[
-        hasPages
-          ? 'grid grid-cols-1 lg:grid-cols-[220px_minmax(0,1fr)] gap-8 lg:gap-12'
-          : '',
-      ]}
-    >
-      {hasPages && (
-        <aside aria-label={t('projects.in_project')}>
-          <div class="lg:sticky lg:top-20">
-            <p class="eyebrow mb-3">{t('projects.in_project')}</p>
-            <nav class="text-sm space-y-1.5 border-l border-border pl-4">
-              {menu.map((page) => {
-                const isCurrent = page.id === current.id;
-                return (
-                  <a
-                    href={`${base}/${page.id}/`}
-                    aria-current={isCurrent ? 'page' : undefined}
-                    class:list={[
-                      'block leading-snug transition-colors',
-                      isCurrent ? 'text-accent font-medium' : 'text-text-muted hover:text-accent',
-                    ]}
-                  >
-                    {page.id === project.entry.id ? t('projects.overview') : page.data.title}
-                  </a>
-                );
-              })}
-            </nav>
-          </div>
-        </aside>
-      )}
-
-      <div class="prose max-w-none">
-        <slot />
-      </div>
+<BaseLayout title={isMain ? d.title : `${d.title} — ${main.title}`} description={d.description} article={{ publishedTime: d.date.toISOString(), author: SITE.displayName, tags: main.stack }}>
+  <article class="project-page shell">
+    <nav class="article-breadcrumb" aria-label={fr ? 'Fil d’Ariane' : 'Breadcrumb'}><a href={base}>{fr ? 'PROJETS' : 'PROJECTS'}</a><span>/</span><a href={`${base}/${category.slug}/`}>{category.label}</a><span>/</span><span>{main.title.toUpperCase()}</span><i>CASE FILE</i></nav>
+    <header class="project-header"><div><p class="section-index">{category.label} / PROJECT FILE</p><h1>{d.title}<span>.</span></h1><p>{d.description}</p></div><div class="project-header-status"><span class:list={[d.status === 'WIP' && 'is-wip']}><i></i>{d.status}</span><time datetime={formatDate(d.date, 'iso')}>{formatDate(d.date, 'long', locale)}</time>{isMain && d.repo_url && <a href={d.repo_url} target="_blank" rel="noopener noreferrer">{fr ? 'VOIR LE DÉPÔT' : 'VIEW REPOSITORY'} ↗</a>}</div></header>
+    <div class="project-tech"><span>STACK /</span>{main.stack.map((item) => <span>{item}</span>)}</div>
+    <div class:list={["project-content-layout", project.pages.length > 0 && 'has-sidebar']}>
+      {project.pages.length > 0 && <aside class="project-sidebar"><div><p>{fr ? 'DANS CE PROJET' : 'IN THIS PROJECT'}</p><nav>{menu.map((page, index) => <a href={`${base}/${page.id}/`} aria-current={page.id === current.id ? 'page' : undefined}><span>0{index + 1}</span>{page.id === project.entry.id ? (fr ? 'Vue d’ensemble' : 'Overview') : page.data.title}<b>↗</b></a>)}</nav><div class="project-sidebar-scope"><span class="status-dot"></span>{fr ? 'LAB ISOLÉ / AUTORISÉ' : 'ISOLATED / AUTHORIZED LAB'}</div></div></aside>}
+      <div class="prose"><slot /></div>
     </div>
+    <footer class="project-end"><span>END OF FILE</span><a href={base}>← {fr ? 'TOUS LES PROJETS' : 'ALL PROJECTS'}</a></footer>
   </article>
 </BaseLayout>

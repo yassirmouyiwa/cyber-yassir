@@ -1,5 +1,5 @@
 import rss from '@astrojs/rss';
-import { getCollection } from 'astro:content';
+import { getLocalizedWriteups } from '../lib/content.ts';
 import { SITE } from '../config/site.ts';
 
 /**
@@ -7,7 +7,7 @@ import { SITE } from '../config/site.ts';
  * Trié par date desc.
  */
 export async function GET(context) {
-  const items = (await getCollection('writeups'))
+  const items = (await getLocalizedWriteups('fr'))
     .filter((w) => w.data.status === 'Completed')
     .sort((a, b) => b.data.date.getTime() - a.data.date.getTime());
 

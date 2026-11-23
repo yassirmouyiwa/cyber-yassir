@@ -1,0 +1,15 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import * as nowFr from '../../content/pages/now.md';
+import * as nowEn from '../../content/pages/now-en.md';
+import { formatDate } from '../../lib/format-date.ts';
+import { getLocale } from '../../i18n/ui.ts';
+const locale = getLocale(Astro.url);
+const fr = locale === 'fr';
+const source = fr ? nowFr : nowEn;
+const { Content, frontmatter } = source;
+const updated = frontmatter?.updated ? new Date(frontmatter.updated) : new Date();
+---
+<BaseLayout title="Now" description={fr ? 'Mes chantiers techniques du moment.' : 'My current technical work.'}>
+  <section class="now-layout shell"><header><p class="section-index">NOW / STATUS UPDATE</p><h1>{frontmatter?.title ?? 'Now'}<span>.</span></h1><p>{fr ? 'Une page courte pour rendre visible ce qui occupe réellement mon temps.' : 'A short page showing what actually has my attention right now.'}</p></header><div class="now-status"><span class="status-dot"></span><div><span>{fr ? 'DERNIÈRE MISE À JOUR' : 'LAST UPDATED'}</span><time datetime={formatDate(updated, 'iso')}>{formatDate(updated, 'long', locale)}</time></div></div><article class="prose"><Content /></article><footer><span>Y4551r / NOW</span><a href={fr ? '/projects' : '/en/projects'}>{fr ? 'Voir les projets associés' : 'View related projects'} ↗</a></footer></section>
+</BaseLayout>

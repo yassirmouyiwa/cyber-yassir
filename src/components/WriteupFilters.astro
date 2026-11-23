@@ -1,166 +1,55 @@
 ---
-/**
- * WriteupFilters — barre de filtres au-dessus de la liste writeups.
- * Fonctionne uniquement avec `data-*` sur les <WriteupCard> et un petit script vanilla :
- *   - filtre : plateforme / difficulté / catégorie / status
- *   - tri : date desc | title asc
- *   - synchronise l'URL (?platform=…) pour partage direct
- * Zéro framework, zéro hydration lourde.
- */
-interface Props {
-  platforms: readonly string[];
-  difficulties: readonly string[];
-  categories: readonly string[];
-  total: number;
-}
-
+interface Props { platforms: readonly string[]; difficulties: readonly string[]; categories: readonly string[]; total: number; }
 const { platforms, difficulties, categories, total } = Astro.props;
-
-const selectClass =
-  'appearance-none bg-surface border border-border rounded-sm px-3 py-2 pr-8 font-mono text-xs uppercase tracking-wider text-text hover:border-border-strong focus:border-accent focus:outline-none transition-colors';
+import { getLocale } from '../i18n/ui.ts';
+const fr = getLocale(Astro.url) === 'fr';
+const text = fr ? {
+  search: 'Rechercher une technique, un outil…', platform: 'PLATEFORME', difficulty: 'DIFFICULTÉ', category: 'CATÉGORIE', sort: 'TRI', all: 'Toutes', recent: 'Plus récents', oldest: 'Plus anciens', title: 'Titre A—Z', reset: 'RÉINITIALISER ↺', reports: 'RAPPORTS VISIBLES',
+} : {
+  search: 'Search a technique or tool…', platform: 'PLATFORM', difficulty: 'DIFFICULTY', category: 'CATEGORY', sort: 'SORT', all: 'All', recent: 'Newest first', oldest: 'Oldest first', title: 'Title A—Z', reset: 'RESET ↺', reports: 'REPORTS VISIBLE',
+};
 ---
-
-<section
-  id="writeup-filters"
-  class="mb-8 border border-border rounded-card bg-surface/40 p-4"
-  aria-label="Filtres writeups"
->
-  <div class="flex flex-wrap items-center gap-3">
-    <div class="relative">
-      <label for="f-platform" class="sr-only">Plateforme</label>
-      <select id="f-platform" class={selectClass} data-filter="platform">
-        <option value="">Plateforme · toutes</option>
-        {platforms.map((p) => <option value={p}>{p}</option>)}
-      </select>
-      <span class="pointer-events-none absolute right-2 top-1/2 -translate-y-1/2 text-text-faint">▾</span>
-    </div>
-
-    <div class="relative">
-      <label for="f-difficulty" class="sr-only">Difficulté</label>
-      <select id="f-difficulty" class={selectClass} data-filter="difficulty">
-        <option value="">Difficulté · toutes</option>
-        {difficulties.map((d) => <option value={d}>{d}</option>)}
-      </select>
-      <span class="pointer-events-none absolute right-2 top-1/2 -translate-y-1/2 text-text-faint">▾</span>
-    </div>
-
-    <div class="relative">
-      <label for="f-category" class="sr-only">Catégorie</label>
-      <select id="f-category" class={selectClass} data-filter="category">
-        <option value="">Catégorie · toutes</option>
-        {categories.map((c) => <option value={c}>{c}</option>)}
-      </select>
-      <span class="pointer-events-none absolute right-2 top-1/2 -translate-y-1/2 text-text-faint">▾</span>
-    </div>
-
-    <div class="relative ml-auto">
-      <label for="f-sort" class="sr-only">Tri</label>
-      <select id="f-sort" class={selectClass} data-sort>
-        <option value="date-desc">Récent d'abord</option>
-        <option value="date-asc">Ancien d'abord</option>
-        <option value="title-asc">Titre A→Z</option>
-      </select>
-      <span class="pointer-events-none absolute right-2 top-1/2 -translate-y-1/2 text-text-faint">▾</span>
-    </div>
-
-    <button
-      type="button"
-      id="f-reset"
-      class="font-mono text-xs uppercase tracking-wider text-text-muted hover:text-accent transition-colors"
-    >
-      Réinitialiser
-    </button>
-  </div>
-
-  <p class="mt-3 eyebrow" id="f-counter">
-    <span data-count>{total}</span> / {total}
-  </p>
+<section id="writeup-filters" class="writeup-filters" aria-label={fr ? 'Filtres writeups' : 'Writeup filters'}>
+  <div class="filter-search"><label for="f-search">SEARCH /</label><input id="f-search" type="search" placeholder={text.search} autocomplete="off" data-search-input/><span>⌕</span></div>
+  <div class="filter-row"><label><span>{text.platform}</span><select data-filter="platform"><option value="">{text.all}</option>{platforms.map((item) => <option value={item}>{item}</option>)}</select></label><label><span>{text.difficulty}</span><select data-filter="difficulty"><option value="">{text.all}</option>{difficulties.map((item) => <option value={item}>{item}</option>)}</select></label><label><span>{text.category}</span><select data-filter="category"><option value="">{text.all}</option>{categories.map((item) => <option value={item}>{item}</option>)}</select></label><label><span>{text.sort}</span><select data-sort><option value="date-desc">{text.recent}</option><option value="date-asc">{text.oldest}</option><option value="title-asc">{text.title}</option></select></label><button type="button" id="f-reset">{text.reset}</button></div>
+  <p class="filter-count"><span data-count>{total}</span> / {total} {text.reports}</p>
 </section>
-
 <script>
-  const setup = () => {
+  const setupWriteupFilters = () => {
     const root = document.getElementById('writeup-filters');
-    if (!root) return;
-
     const list = document.querySelector<HTMLElement>('[data-writeup-list]');
-    if (!list) return;
-
-    const cards = Array.from(
-      list.querySelectorAll<HTMLElement>('[data-writeup-card]'),
-    );
-    const counter = root.querySelector<HTMLElement>('[data-count]');
-    const selects = root.querySelectorAll<HTMLSelectElement>('[data-filter], [data-sort]');
-    const reset = root.querySelector<HTMLButtonElement>('#f-reset');
-
-    // Charge état depuis l'URL (partage direct).
-    const url = new URL(window.location.href);
-    (['platform', 'difficulty', 'category'] as const).forEach((k) => {
-      const v = url.searchParams.get(k);
-      const el = root.querySelector<HTMLSelectElement>(`[data-filter="${k}"]`);
-      if (v && el) el.value = v;
-    });
-    const sortInit = url.searchParams.get('sort');
-    if (sortInit) {
-      const el = root.querySelector<HTMLSelectElement>('[data-sort]');
-      if (el) el.value = sortInit;
-    }
-
+    if (!root || !list || root.dataset.ready) return;
+    root.dataset.ready = 'true';
+    const cards = Array.from(list.querySelectorAll<HTMLElement>('[data-writeup-card]'));
+    const selects = Array.from(root.querySelectorAll<HTMLSelectElement>('select'));
+    const search = root.querySelector<HTMLInputElement>('[data-search-input]');
+    const count = root.querySelector<HTMLElement>('[data-count]');
+    const empty = document.getElementById('filter-empty');
+    const params = new URL(window.location.href).searchParams;
+    selects.forEach((select) => { const key = select.dataset.filter ?? 'sort'; const value = params.get(key); if (value) select.value = value; });
+    if (search) search.value = params.get('q') ?? '';
     const apply = () => {
-      const state: Record<string, string> = {};
-      selects.forEach((s) => {
-        const key = s.dataset.filter ?? (s.dataset.sort !== undefined ? 'sort' : '');
-        if (key) state[key] = s.value;
-      });
-
-      // Sort d'abord (mutation du DOM avant filtre).
-      const sortKey = state.sort ?? 'date-desc';
-      const sorted = [...cards].sort((a, b) => {
-        if (sortKey === 'title-asc') {
-          return (a.dataset.title ?? '').localeCompare(b.dataset.title ?? '');
-        }
-        const da = new Date(a.dataset.date ?? 0).getTime();
-        const db = new Date(b.dataset.date ?? 0).getTime();
-        return sortKey === 'date-asc' ? da - db : db - da;
-      });
-      sorted.forEach((el) => list.appendChild(el));
-
-      // Filtre.
+      const state: Record<string, string> = { q: search?.value.trim().toLowerCase() ?? '' };
+      selects.forEach((select) => { state[select.dataset.filter ?? 'sort'] = select.value; });
+      const sort = state.sort || 'date-desc';
+      [...cards].sort((a, b) => sort === 'title-asc' ? (a.dataset.title ?? '').localeCompare(b.dataset.title ?? '') : (new Date(a.dataset.date ?? 0).getTime() - new Date(b.dataset.date ?? 0).getTime()) * (sort === 'date-asc' ? 1 : -1)).forEach((card) => list.appendChild(card));
       let shown = 0;
       cards.forEach((card) => {
-        const okPlatform =
-          !state.platform || card.dataset.platform === state.platform;
-        const okDifficulty =
-          !state.difficulty || card.dataset.difficulty === state.difficulty;
-        const okCategory =
-          !state.category ||
-          (card.dataset.tags ?? '').split(',').includes(state.category.toLowerCase());
-        const visible = okPlatform && okDifficulty && okCategory;
-        card.style.display = visible ? '' : 'none';
-        if (visible) shown += 1;
+        const visible = (!state.q || (card.dataset.search ?? '').includes(state.q)) && (!state.platform || card.dataset.platform === state.platform) && (!state.difficulty || card.dataset.difficulty === state.difficulty) && (!state.category || (card.dataset.category ?? '').split(',').includes(state.category.toLowerCase()));
+        card.hidden = !visible;
+        if (visible) shown++;
       });
-      if (counter) counter.textContent = String(shown);
-
-      // Sync URL sans reload.
-      const next = new URL(window.location.href);
-      (['platform', 'difficulty', 'category', 'sort'] as const).forEach((k) => {
-        const v = state[k];
-        if (v && !(k === 'sort' && v === 'date-desc')) next.searchParams.set(k, v);
-        else next.searchParams.delete(k);
-      });
-      history.replaceState(null, '', next.toString());
+      if (count) count.textContent = String(shown);
+      if (empty) empty.hidden = shown !== 0;
+      const url = new URL(window.location.href);
+      Object.entries(state).forEach(([key, value]) => { if (value && !(key === 'sort' && value === 'date-desc')) url.searchParams.set(key, value); else url.searchParams.delete(key); });
+      history.replaceState(null, '', url);
     };
-
-    selects.forEach((s) => s.addEventListener('change', apply));
-    reset?.addEventListener('click', () => {
-      selects.forEach((s) => (s.value = ''));
-      const sortEl = root.querySelector<HTMLSelectElement>('[data-sort]');
-      if (sortEl) sortEl.value = 'date-desc';
-      apply();
-    });
-
+    selects.forEach((select) => select.addEventListener('change', apply));
+    search?.addEventListener('input', apply);
+    root.querySelector('#f-reset')?.addEventListener('click', () => { selects.forEach((select) => { select.value = select.hasAttribute('data-sort') ? 'date-desc' : ''; }); if (search) search.value = ''; apply(); });
     apply();
   };
-
-  document.addEventListener('astro:page-load', setup);
-  setup();
+  document.addEventListener('astro:page-load', setupWriteupFilters);
+  setupWriteupFilters();
 </script>

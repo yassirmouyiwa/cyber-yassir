@@ -1,0 +1,26 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PageIntro from '../PageIntro.astro';
+import { formatDate } from '../../lib/format-date.ts';
+import { getLocale } from '../../i18n/ui.ts';
+const locale = getLocale(Astro.url);
+const fr = locale === 'fr';
+const items = await getCollection('certifications');
+const order = { Obtenue: 0, 'En cours': 1, Visée: 2 } as const;
+type Status = keyof typeof order;
+const sorted = items.sort((a, b) => order[a.data.status as Status] - order[b.data.status as Status] || b.data.date.getTime() - a.data.date.getTime());
+const statusLabel = { Obtenue: fr ? 'Obtenue' : 'Earned', 'En cours': fr ? 'En cours' : 'In progress', Visée: fr ? 'Visée' : 'Planned' };
+const earned = items.filter((item) => item.data.status === 'Obtenue').length;
+---
+<BaseLayout title="Certifications" description={fr ? 'Certifications obtenues et parcours de spécialisation en cours.' : 'Earned certifications and ongoing specialization tracks.'}>
+  <PageIntro index="03" eyebrow="PROOF OF WORK" title="Certifications" description={fr ? 'Des validations concrètes et des objectifs affichés honnêtement : ce qui est obtenu, ce qui reste à passer.' : 'Concrete credentials and honest goals: what has been earned, and what exams remain.'} aside={`${String(earned).padStart(2, '0')} ${fr ? 'OBTENUE' : 'EARNED'} / ${String(items.length).padStart(2, '0')} TRACKS`} />
+  <section class="cert-layout shell">
+    <aside class="cert-aside"><span>{fr ? 'LÉGENDE DES STATUTS' : 'STATUS LEGEND'}</span><p><i class="status-obtained"></i>{fr ? 'Certification validée et vérifiable.' : 'Validated, verifiable certification.'}</p><p><i class="status-progress"></i>{fr ? 'Parcours ou examen encore en cours.' : 'Track or exam still in progress.'}</p></aside>
+    <div class="cert-list">{sorted.map((cert, index) => { const status = cert.data.status as Status; return <article class:list={["cert-card", `cert-${status === 'Obtenue' ? 'earned' : status === 'En cours' ? 'progress' : 'planned'}`]}>
+      <div class="cert-card-top"><span class="cert-index">CERT / 0{index + 1}</span><span class="cert-status"><i></i>{statusLabel[status]}</span></div>
+      <div class="cert-monogram" aria-hidden="true">{cert.data.name.includes('OCFA') ? 'OC' : cert.data.name.includes('Web') ? 'CW' : 'CP'}</div>
+      <div class="cert-content"><p class="cert-issuer">{cert.data.issuer}</p><h2>{cert.data.name}</h2><p>{fr ? cert.data.summary : (cert.data.summary_en ?? cert.data.summary)}</p><div class="cert-footer"><time datetime={formatDate(cert.data.date, 'iso')}>{formatDate(cert.data.date, 'long', locale)}</time>{cert.data.credential_url ? <a href={cert.data.credential_url} target="_blank" rel="noopener noreferrer">{fr ? 'Vérifier le credential' : 'Verify credential'}<span>↗</span></a> : <span>{fr ? 'CREDENTIAL À VENIR' : 'CREDENTIAL PENDING'}</span>}</div></div>
+    </article>; })}</div>
+  </section>
+</BaseLayout>

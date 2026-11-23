@@ -1,0 +1,26 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PageIntro from '../PageIntro.astro';
+import WriteupCard from '../WriteupCard.astro';
+import WriteupFilters from '../WriteupFilters.astro';
+import EmptyState from '../EmptyState.astro';
+import { getLocale, useTranslations } from '../../i18n/ui.ts';
+import { getLocalizedWriteups } from '../../lib/content.ts';
+const locale = getLocale(Astro.url);
+const fr = locale === 'fr';
+const prefix = fr ? '' : '/en';
+const t = useTranslations(locale);
+const entries = await getLocalizedWriteups(locale);
+const platforms = [...new Set(entries.map((entry) => entry.data.platform))].sort();
+const difficulties = ['Easy', 'Medium', 'Hard', 'Insane'].filter((level) => entries.some((entry) => entry.data.difficulty === level));
+const categories = [...new Set(entries.flatMap((entry) => entry.data.category))].sort();
+---
+<BaseLayout title="Writeups" description={t('writeups.desc')}>
+  <PageIntro index="02" eyebrow="FIELD NOTES" title="Writeups" description={fr ? 'Rapports de labs et de challenges : reconnaissance, exploitation, élévation de privilèges et remédiation — sans masquer les impasses.' : 'Lab and challenge reports: reconnaissance, exploitation, privilege escalation and remediation—including the dead ends.'} aside={`${String(entries.length).padStart(2, '0')} ${fr ? 'RAPPORTS PUBLIÉS' : 'PUBLISHED REPORTS'}`} />
+  <p class="scope-notice shell"><span>LAB ONLY</span>{fr ? 'Toutes les techniques présentées ont été exécutées dans des environnements isolés et autorisés.' : 'All techniques presented were performed in isolated, authorized environments.'}</p>
+  <section class="writeups-catalog shell">
+    <WriteupFilters platforms={platforms} difficulties={difficulties} categories={categories} total={entries.length} />
+    <div class="writeup-list" data-writeup-list>{entries.map((entry, index) => <WriteupCard href={`${prefix}/writeups/${entry.id}/`} title={entry.data.title} platform={entry.data.platform} difficulty={entry.data.difficulty} date={entry.data.date} summary={entry.data.summary} tags={entry.data.tags} category={entry.data.category} status={entry.data.status} os={entry.data.os} index={index + 1} />)}</div>
+    <div id="filter-empty" class="filter-empty" hidden><EmptyState icon="file" title={t('writeups.empty.title')} description={t('writeups.empty.desc')} /></div>
+  </section>
+</BaseLayout>

@@ -15,6 +15,7 @@
  */
 import { getCollection, type CollectionEntry } from 'astro:content';
 import { PROJECT_CATEGORIES } from '../config/project-categories.ts';
+import type { Locale } from '../i18n/ui.ts';
 
 export type ProjectEntry = CollectionEntry<'projects'>;
 
@@ -39,8 +40,10 @@ const byOrderThenTitle = (a: ProjectEntry, b: ProjectEntry) =>
   (a.data.order ?? 100) - (b.data.order ?? 100) ||
   a.data.title.localeCompare(b.data.title, 'fr');
 
-export async function getProjectTree(): Promise<Category[]> {
-  const entries = await getCollection('projects');
+export async function getProjectTree(locale: Locale = 'fr'): Promise<Category[]> {
+  const entries = (await getCollection('projects'))
+    .filter((entry) => locale === 'en' ? entry.id.startsWith('en/') : !entry.id.startsWith('en/'))
+    .map((entry) => locale === 'en' ? { ...entry, id: entry.id.slice(3) } : entry);
 
   const mains = new Map<string, Project>();
   const subPages: ProjectEntry[] = [];

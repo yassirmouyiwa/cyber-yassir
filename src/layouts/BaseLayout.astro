@@ -1,21 +1,16 @@
 ---
-/**
- * BaseLayout — shell racine unique, locale-aware.
- */
-
 import '@fontsource/newsreader/400.css';
 import '@fontsource/newsreader/500.css';
 import '@fontsource/newsreader/400-italic.css';
 import '@fontsource/hanken-grotesk/400.css';
 import '@fontsource/hanken-grotesk/500.css';
 import '@fontsource/hanken-grotesk/600.css';
+import '@fontsource/hanken-grotesk/700.css';
 import '@fontsource/jetbrains-mono/400.css';
 import '@fontsource/jetbrains-mono/500.css';
-
 import '../styles/global.css';
-
+import '../styles/portfolio.css';
 import { ClientRouter } from 'astro:transitions';
-
 import SEO from '../components/SEO.astro';
 import Nav from '../components/Nav.astro';
 import Footer from '../components/Footer.astro';
@@ -26,51 +21,49 @@ interface Props {
   title?: string;
   description?: string;
   image?: string;
-  article?: {
-    publishedTime?: string;
-    modifiedTime?: string;
-    author?: string;
-    tags?: readonly string[];
-  };
+  article?: { publishedTime?: string; modifiedTime?: string; author?: string; tags?: readonly string[] };
   noindex?: boolean;
   bodyClass?: string;
 }
-
 const { title, description, image, article, noindex, bodyClass = '' } = Astro.props as Props;
 const locale = getLocale(Astro.url);
 const t = useTranslations(locale);
 const htmlLang = SITE.htmlLang[locale].split('-')[0];
 ---
-
 <!doctype html>
 <html lang={htmlLang}>
   <head>
-    <SEO
-      title={title}
-      description={description}
-      image={image}
-      article={article}
-      noindex={noindex}
-      locale={locale}
-    />
+    <SEO title={title} description={description} image={image} article={article} noindex={noindex} locale={locale} />
     <ClientRouter />
     <slot name="header" />
   </head>
   <body class:list={['antialiased', bodyClass]}>
-    <a
-      href="#main"
-      class="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-[var(--z-tooltip)] focus:bg-surface focus:text-text focus:border focus:border-accent focus:px-3 focus:py-1.5 focus:rounded-sm focus:font-mono focus:text-xs focus:uppercase focus:tracking-wider"
-    >
-      {t('skip.to_content')}
-    </a>
-
+    <a href="#main" class="skip-link">{t('skip.to_content')}</a>
     <Nav />
-
-    <main id="main" class="animate-fade-up">
-      <slot />
-    </main>
-
+    <main id="main"><slot /></main>
     <slot name="before-footer" />
     <Footer />
+    <script>
+      const enhanceArticles = () => {
+        document.querySelectorAll<HTMLPreElement>('.prose pre:not([data-copy-ready])').forEach((pre) => {
+          pre.dataset.copyReady = 'true';
+          const button = document.createElement('button');
+          button.type = 'button';
+          button.className = 'code-copy';
+          button.textContent = 'COPY';
+          button.setAttribute('aria-label', document.documentElement.lang === 'fr' ? 'Copier le code' : 'Copy code');
+          button.addEventListener('click', async () => {
+            try {
+              await navigator.clipboard.writeText(pre.innerText.replace(/COPY$/, '').trimEnd());
+              button.textContent = 'COPIED';
+              window.setTimeout(() => { button.textContent = 'COPY'; }, 1600);
+            } catch { button.textContent = 'SELECT'; }
+          });
+          pre.appendChild(button);
+        });
+      };
+      document.addEventListener('astro:page-load', enhanceArticles);
+      enhanceArticles();
+    </script>
   </body>
 </html>

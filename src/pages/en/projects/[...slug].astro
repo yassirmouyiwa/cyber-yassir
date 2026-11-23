@@ -20,7 +20,7 @@ type PageProps =
   | { kind: 'project'; category: Category; project: Project; current: ProjectEntry };
 
 export const getStaticPaths = (async () => {
-  const tree = await getProjectTree();
+  const tree = await getProjectTree('en');
   const paths: { params: { slug: string }; props: PageProps }[] = [];
 
   for (const category of tree) {

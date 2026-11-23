@@ -1,118 +1,41 @@
 ---
-/**
- * Nav — fine, ancrée en haut, locale-aware.
- * Ajoute un toggle FR/EN à droite qui pointe vers l'équivalent dans l'autre langue.
- */
 import { SITE } from '../config/site.ts';
-import {
-  getLocale,
-  useTranslations,
-  alternateLocaleUrl,
-  type Locale,
-} from '../i18n/ui.ts';
-
+import { getLocale, useTranslations, alternateLocaleUrl, type Locale } from '../i18n/ui.ts';
 const locale = getLocale(Astro.url);
 const t = useTranslations(locale);
 const other: Locale = locale === 'fr' ? 'en' : 'fr';
 const altHref = alternateLocaleUrl(Astro.url, other);
-
 const prefix = locale === 'en' ? '/en' : '';
 const path = Astro.url.pathname.replace(/\/$/, '') || '/';
-
 const items = [
-  { href: `${prefix}/writeups`, label: t('nav.writeups') },
-  { href: `${prefix}/projects`, label: t('nav.projects') },
-  { href: `${prefix}/certifications`, label: t('nav.certifications') },
-  { href: `${prefix}/about`, label: t('nav.about') },
-  { href: `${prefix}/now`, label: t('nav.now') },
+  { href: `${prefix}/projects`, label: t('nav.projects'), index: '01' },
+  { href: `${prefix}/writeups`, label: t('nav.writeups'), index: '02' },
+  { href: `${prefix}/certifications`, label: t('nav.certifications'), index: '03' },
+  { href: `${prefix}/about`, label: t('nav.about'), index: '04' },
 ];
-
 const isActive = (href: string) => path === href || path.startsWith(href + '/');
 const home = locale === 'en' ? '/en/' : '/';
 ---
-
-<header
-  class="sticky top-0 z-[var(--z-nav)] border-b border-border/60 backdrop-blur-md bg-bg/70"
->
-  <nav class="container-page flex items-center justify-between h-14 gap-3">
-    <a href={home} class="flex items-center gap-2 font-serif text-lg text-text hover:text-accent transition-colors">
-      <span class="inline-flex items-center justify-center h-7 w-7 rounded-sm border border-border text-accent">
-        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-          <path d="M4 6 L10 12 L4 18" />
-          <line x1="12" y1="18" x2="20" y2="18" />
-        </svg>
-      </span>
-      <span>{SITE.name}</span>
+<header class="site-header">
+  <nav class="nav-shell" aria-label={locale === 'fr' ? 'Navigation principale' : 'Main navigation'}>
+    <a href={home} class="brand" aria-label={`${SITE.name} — ${locale === 'fr' ? 'Accueil' : 'Home'}`}>
+      <span class="brand-mark" aria-hidden="true"><span>Y</span><i></i></span>
+      <span class="brand-word">Y4551r<span class="brand-dot">.</span></span>
     </a>
-
-    <ul class="hidden md:flex items-center gap-1 list-none m-0 p-0">
-      {items.map((item) => (
-        <li>
-          <a
-            href={item.href}
-            aria-current={isActive(item.href) ? 'page' : undefined}
-            class:list={[
-              'px-3 py-1.5 rounded-sm font-mono text-xs uppercase tracking-wider transition-colors',
-              isActive(item.href)
-                ? 'text-accent'
-                : 'text-text-muted hover:text-text',
-            ]}
-          >
-            {item.label}
-          </a>
-        </li>
-      ))}
-
-      <li class="ml-2 pl-3 border-l border-border/60">
-        <a
-          href={altHref}
-          aria-label={t('nav.switch_to')}
-          class="lang-toggle group px-2.5 py-1.5 rounded-sm font-mono text-[11px] uppercase tracking-[0.14em] text-text-muted hover:text-accent transition-colors inline-flex items-center gap-1.5"
-        >
-          <span class={locale === 'fr' ? 'text-accent' : ''}>FR</span>
-          <span aria-hidden="true" class="text-text-faint">/</span>
-          <span class={locale === 'en' ? 'text-accent' : ''}>EN</span>
-        </a>
-      </li>
+    <ul class="nav-links">
+      {items.map((item) => <li><a href={item.href} aria-current={isActive(item.href) ? 'page' : undefined}><span>{item.index}</span>{item.label}</a></li>)}
     </ul>
-
-    <details class="md:hidden relative">
-      <summary
-        aria-label={t('nav.menu')}
-        class="list-none cursor-pointer p-1.5 -mr-1.5 text-text-muted hover:text-text rounded-sm"
-      >
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-          <line x1="4" y1="8" x2="20" y2="8"/><line x1="4" y1="16" x2="20" y2="16"/>
-        </svg>
-      </summary>
-      <ul
-        class="absolute right-0 mt-2 min-w-[200px] card p-2 list-none m-0"
-      >
-        {items.map((item) => (
-          <li>
-            <a
-              href={item.href}
-              aria-current={isActive(item.href) ? 'page' : undefined}
-              class:list={[
-                'block px-3 py-2 rounded-sm font-mono text-xs uppercase tracking-wider',
-                isActive(item.href) ? 'text-accent' : 'text-text-muted hover:text-text',
-              ]}
-            >
-              {item.label}
-            </a>
-          </li>
-        ))}
-        <li class="mt-1 pt-2 border-t border-border/60">
-          <a
-            href={altHref}
-            class="block px-3 py-2 rounded-sm font-mono text-xs uppercase tracking-[0.14em] text-text-muted hover:text-accent"
-          >
-            <span class={locale === 'fr' ? 'text-accent' : ''}>FR</span>
-            <span aria-hidden="true" class="text-text-faint mx-1.5">/</span>
-            <span class={locale === 'en' ? 'text-accent' : ''}>EN</span>
-          </a>
-        </li>
-      </ul>
-    </details>
+    <div class="nav-actions">
+      <a class="nav-lang" href={altHref} aria-label={t('nav.switch_to')}><span class:list={[locale === 'fr' && 'is-current']}>FR</span><i>/</i><span class:list={[locale === 'en' && 'is-current']}>EN</span></a>
+      <a class="nav-contact" href={`${prefix}/about#contact`}><span class="status-dot"></span>Contact</a>
+      <details class="nav-mobile">
+        <summary aria-label={t('nav.menu')}><span></span><span></span></summary>
+        <div class="mobile-panel">
+          {items.map((item) => <a href={item.href} aria-current={isActive(item.href) ? 'page' : undefined}><span>{item.index}</span>{item.label}<b>↗</b></a>)}
+          <a href={`${prefix}/now`}><span>05</span>Now<b>↗</b></a>
+          <a href={altHref}><span>06</span>{other === 'en' ? 'English version' : 'Version française'}<b>↗</b></a>
+        </div>
+      </details>
+    </div>
   </nav>
 </header>

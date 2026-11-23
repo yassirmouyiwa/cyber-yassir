@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 540" role="img" aria-labelledby="t d" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">
+  <title id="t">Architecture du lab Active Directory</title>
+  <desc id="d">Hôte Kali (192.168.10.1) relié au réseau libvirt adlab 192.168.10.0/24 qui connecte DC01, SRV01 et WS01 dans le domaine corp.lab.</desc>
+  <rect width="1000" height="540" fill="#0d0d0f"/>
+
+  <!-- Hôte Kali -->
+  <rect x="320" y="30" width="360" height="100" rx="10" fill="#16161a" stroke="#22d3ee" stroke-width="1.5"/>
+  <text x="500" y="65" text-anchor="middle" fill="#e8e8ea" font-size="20" font-weight="700">Hôte Kali Linux</text>
+  <text x="500" y="92" text-anchor="middle" fill="#22d3ee" font-size="16">192.168.10.1</text>
+  <text x="500" y="114" text-anchor="middle" fill="#9a9aa2" font-size="13">KVM / libvirt · virt-manager</text>
+
+  <!-- lien hôte -> bus -->
+  <line x1="500" y1="130" x2="500" y2="200" stroke="#22d3ee" stroke-width="2"/>
+
+  <!-- Réseau adlab -->
+  <rect x="40" y="200" width="920" height="46" rx="8" fill="rgba(34,211,238,0.14)" stroke="#22d3ee" stroke-width="1.5" stroke-dasharray="6 4"/>
+  <text x="500" y="228" text-anchor="middle" fill="#22d3ee" font-size="15" font-weight="700">Réseau virtuel « adlab » · 192.168.10.0/24 · NAT · sans DHCP (IP statiques)</text>
+
+  <!-- liens bus -> VMs -->
+  <line x1="170" y1="246" x2="170" y2="300" stroke="#22d3ee" stroke-width="2"/>
+  <line x1="500" y1="246" x2="500" y2="300" stroke="#22d3ee" stroke-width="2"/>
+  <line x1="830" y1="246" x2="830" y2="300" stroke="#22d3ee" stroke-width="2"/>
+
+  <!-- DC01 -->
+  <rect x="40" y="300" width="260" height="150" rx="10" fill="#16161a" stroke="#33333b" stroke-width="1.5"/>
+  <text x="170" y="334" text-anchor="middle" fill="#e8e8ea" font-size="22" font-weight="700">DC01</text>
+  <text x="170" y="360" text-anchor="middle" fill="#22d3ee" font-size="16">192.168.10.10</text>
+  <text x="170" y="386" text-anchor="middle" fill="#9a9aa2" font-size="14">Windows Server</text>
+  <text x="170" y="410" text-anchor="middle" fill="#9a9aa2" font-size="14">Contrôleur de domaine</text>
+  <text x="170" y="432" text-anchor="middle" fill="#9a9aa2" font-size="14">AD DS + DNS</text>
+
+  <!-- SRV01 -->
+  <rect x="370" y="300" width="260" height="150" rx="10" fill="#16161a" stroke="#33333b" stroke-width="1.5"/>
+  <text x="500" y="334" text-anchor="middle" fill="#e8e8ea" font-size="22" font-weight="700">SRV01</text>
+  <text x="500" y="360" text-anchor="middle" fill="#22d3ee" font-size="16">192.168.10.20</text>
+  <text x="500" y="386" text-anchor="middle" fill="#9a9aa2" font-size="14">Windows Server 2022</text>
+  <text x="500" y="410" text-anchor="middle" fill="#9a9aa2" font-size="14">Serveur membre</text>
+  <text x="500" y="432" text-anchor="middle" fill="#9a9aa2" font-size="14">hébergement des services</text>
+
+  <!-- WS01 -->
+  <rect x="700" y="300" width="260" height="150" rx="10" fill="#16161a" stroke="#33333b" stroke-width="1.5"/>
+  <text x="830" y="334" text-anchor="middle" fill="#e8e8ea" font-size="22" font-weight="700">WS01</text>
+  <text x="830" y="360" text-anchor="middle" fill="#22d3ee" font-size="16">192.168.10.30</text>
+  <text x="830" y="386" text-anchor="middle" fill="#9a9aa2" font-size="14">Windows 11</text>
+  <text x="830" y="410" text-anchor="middle" fill="#9a9aa2" font-size="14">Poste client</text>
+  <text x="830" y="432" text-anchor="middle" fill="#9a9aa2" font-size="14">membre du domaine</text>
+
+  <!-- Domaine -->
+  <rect x="24" y="284" width="952" height="182" rx="14" fill="none" stroke="#6b6b74" stroke-width="1.2" stroke-dasharray="3 5"/>
+  <text x="500" y="492" text-anchor="middle" fill="#9a9aa2" font-size="14">Domaine : corp.lab · NetBIOS : CORP-LAB</text>
+</svg>

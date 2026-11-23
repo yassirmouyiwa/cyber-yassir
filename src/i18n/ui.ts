@@ -97,8 +97,6 @@ const dict = {
     'writeups.filter.platform': 'Plateforme',
     'writeups.filter.difficulty': 'Difficulté',
     'writeups.filter.status': 'Statut',
-    'writeups.fr_only':
-      'Les rapports détaillés sont rédigés en français. Le reste du site est bilingue.',
 
     '404.title': 'Page introuvable',
     '404.desc': "Le lien est peut-être cassé, ou la page a été déplacée.",
@@ -183,8 +181,6 @@ const dict = {
     'writeups.filter.platform': 'Platform',
     'writeups.filter.difficulty': 'Difficulty',
     'writeups.filter.status': 'Status',
-    'writeups.fr_only':
-      'Detailed reports are written in French. The rest of the site is bilingual.',
 
     '404.title': 'Page not found',
     '404.desc': 'The link may be broken, or the page was moved.',
@@ -214,16 +210,12 @@ export function stripLocalePrefix(pathname: string): string {
 }
 
 /**
- * Calcule l'URL équivalente dans l'autre langue pour un chemin donné.
- * Les writeup detail pages n'existent qu'en FR : le toggle renvoie alors sur
- * `/en/writeups` (listing) plutôt qu'un 404.
+ * Calcule l'URL équivalente dans l'autre langue, y compris pour les rapports
+ * et les projets détaillés qui existent dans les deux langues.
  */
 export function alternateLocaleUrl(url: URL, target: Locale): string {
   const raw = stripLocalePrefix(url.pathname);
   const bare = raw.replace(/\/$/, '') || '/';
-
-  const isWriteupDetail = /^\/writeups\/[^/]+/.test(bare);
-  if (target === 'en' && isWriteupDetail) return '/en/writeups';
 
   if (target === 'en') {
     return bare === '/' ? '/en/' : `/en${bare}`;
