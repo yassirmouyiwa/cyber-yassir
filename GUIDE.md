@@ -2,9 +2,9 @@
 
 Ce guide décrit le fonctionnement quotidien du portfolio : création de contenu, traduction, vérification, Git et déploiement.
 
-> **Workspace de travail :** `/home/y4551r/.cline/data/workspaces/chat/cybersecurity-portfolio`
+> **Workspace de travail :** `/home/y4551r/cyber-yassir`
 >
-> **Ancien projet à ne pas modifier :** `/home/y4551r/cyber-yassir`
+> **Dépôt GitHub réutilisé :** `git@github.com:yassirmouyiwa/cyber-yassir.git`
 
 ## Sommaire
 
@@ -29,7 +29,7 @@ Ce guide décrit le fonctionnement quotidien du portfolio : création de contenu
 Ouvre toujours un terminal dans le bon dossier :
 
 ```bash
-cd /home/y4551r/.cline/data/workspaces/chat/cybersecurity-portfolio
+cd /home/y4551r/cyber-yassir
 ```
 
 Après un nouveau clone ou une réinstallation :
@@ -346,7 +346,7 @@ Checklist éditoriale :
 Le workspace est désormais initialisé et rattaché à `cyber-yassir`. **Ne répète pas ces commandes dans le dépôt actuel.** Pour initialiser un autre workspace destiné à un nouveau dépôt vide :
 
 ```bash
-cd /home/y4551r/.cline/data/workspaces/chat/cybersecurity-portfolio
+cd /home/y4551r/cyber-yassir
 git init -b main
 npm run build
 npm run check:links
@@ -532,7 +532,7 @@ npm run hooks:install
 ### Routine courte à retenir
 
 ```bash
-cd /home/y4551r/.cline/data/workspaces/chat/cybersecurity-portfolio
+cd /home/y4551r/cyber-yassir
 git switch -c feat/ma-modification
 # Créer ou modifier les contenus FR et EN
 npm run check:secrets
