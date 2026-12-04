@@ -2,7 +2,7 @@
 title: "Projet de synthèse Linux — Lot B"
 description: "Durcissement et automatisation d’un serveur Ubuntu : PAM, verrouillage des comptes, SSH, scripts Bash, sauvegardes et planification avec cron et at."
 date: 2026-12-04
-status: WIP
+status: Active
 featured: false
 stack: ["PAM", "SSH", "Bash", "Cron", "Sauvegardes"]
 ---
@@ -105,6 +105,8 @@ Les lignes forment un sandwich autour de `pam_unix`, qui est la vérification du
 
 **4. Prise en compte du verrou**
 
+bash
+
 ```bash
 sudo nano /etc/pam.d/common-account
 ```
@@ -115,7 +117,7 @@ Attention : la commande `pam-auth-update` réécrit common-auth ;
 refaire la modification après chaque mise à jour de PAM. En cas de blocage, restaurer /root/common-auth.bak depuis la console root.
 
 Depuis poste1, tentez trois connexions ssh
-`salma@192.168.20.10` avec un mauvais mot de passe, puis le bon. Que se passe-t-il ? Consultez sudo faillock
+[salma@192.168.20.10](mailto:salma@192.168.20.10) avec un mauvais mot de passe, puis le bon. Que se passe-t-il ? Consultez sudo faillock
 --user salma, puis débloquez avec sudo faillock --user salma --reset.
 
 ![Lot B — preuve 3.png](/images/projects/linux/projet-synthese-linux-lot-b/3.png)
@@ -144,7 +146,7 @@ Dans la 1re capture, le message `Permission denied (publickey,password)` après 
 
 ![Lot B — preuve 8.png](/images/projects/linux/projet-synthese-linux-lot-b/8.png)
 
-**Cette fois-ci nous avons enchaîné 3 connexions fausses suivis de 3 connexions vraies , `mais les 3 connexions vrai ont quand-même échouée`  preuve que le verrou a fonctionné** 
+**Cette fois-ci nous avons enchaîné 3 connexions fausses suivis de 3 connexions vraies , `mais les 3 connexions vrai ont quand-même échouée`  preuve que le verrou a fonctionné**
 
 ### Question 6.3 (guidée)
 
@@ -231,6 +233,8 @@ Le but est de créer les 8 comptes automatiquement à partir d’un fichier CSV.
 
 **1. Le fichier CSV**
 
+bash
+
 ```bash
 mkdir -p ~/projet_tingis && nano ~/projet_tingis/agents.csv
 ```
@@ -238,7 +242,7 @@ mkdir -p ~/projet_tingis && nano ~/projet_tingis/agents.csv
 Contenu (une ligne par employé, séparateur `;`) :
 
 ```
-## login;nom complet;service
+# login;nom complet;service
 salma;Salma Idrissi;compta
 omar;Omar Tazi;compta
 hamid;Hamid Ouazzani;exploitation
@@ -257,8 +261,8 @@ sudo nano /usr/local/sbin/creer_comptes.sh
 
 ```bash
 #!/bin/bash
-## creer_comptes.sh - crée les comptes de l'agence à partir d'un fichier CSV
-## Usage : sudo creer_comptes.sh agents.csv
+# creer_comptes.sh - crée les comptes de l'agence à partir d'un fichier CSV
+# Usage : sudo creer_comptes.sh agents.csv
 
 umask 077                                   # fichiers créés lisibles par root seul
 
@@ -311,13 +315,13 @@ echo "Bilan : $crees compte(s) créé(s), $ignores ignoré(s)."
 sudo chmod 750 /usr/local/sbin/creer_comptes.sh
 ```
 
-On donne  750 en permissions sur le script  en droit absolue au root , même le groupe propriétaire ne peut pas modifier le script , les autre n’ ont aucun  accès 
+On donne  750 en permissions sur le script  en droit absolue au root , même le groupe propriétaire ne peut pas modifier le script , les autre n’ ont aucun  accès
 
 ```bash
 sudo bash -n /usr/local/sbin/creer_comptes.sh && echo "syntaxe OK"
 ```
 
-`bash -n` vérifie la syntaxe sans exécuter le script , si la syntaxe est correcte on obtient syntaxe ok 
+`bash -n` vérifie la syntaxe sans exécuter le script , si la syntaxe est correcte on obtient syntaxe ok
 
 ![Lot B — preuve 11.png](/images/projects/linux/projet-synthese-linux-lot-b/11.png)
 
@@ -325,11 +329,11 @@ sudo bash -n /usr/local/sbin/creer_comptes.sh && echo "syntaxe OK"
 sudo /usr/local/sbin/creer_comptes.sh ~/projet_tingis/agents.csv
 ```
 
-Première exécution du script 
+Première exécution du script
 
 ![Lot B — preuve 12.png](/images/projects/linux/projet-synthese-linux-lot-b/12.png)
 
-Le bilan montre 6 comptes crée et 2 ignorés , probablement salma et elamrani 
+Le bilan montre 6 comptes crée et 2 ignorés , probablement salma et elamrani
 
 ```bash
 sudo /usr/local/sbin/creer_comptes.sh ~/projet_tingis/agents.csv   # 2e fois
@@ -337,17 +341,17 @@ sudo /usr/local/sbin/creer_comptes.sh ~/projet_tingis/agents.csv   # 2e fois
 
 ![Lot B — preuve 14.png](/images/projects/linux/projet-synthese-linux-lot-b/14.png)
 
-Le bilan pour la deuxieme exécuttion montre 0  compte crée et 8 ignorés . donc , le scripts ne recrée pas un compte existant  
+Le bilan pour la deuxieme exécuttion montre 0  compte crée et 8 ignorés . donc , le scripts ne recrée pas un compte existant
 
 ```bash
 sudo tail /var/log/creer_comptes.log
 ```
 
-lister les logs générés par le script 
+lister les logs générés par le script
 
 ![Lot B — preuve 15.png](/images/projects/linux/projet-synthese-linux-lot-b/15.png)
 
-première exécution: 
+première exécution:
 
 les logs montrent effectivement EXISTE  pour salma et elamrani horodatés , et CRÉÉ pour les nouveaux comptes .
 
@@ -357,11 +361,11 @@ Et pour la deuxieme exécution les logs montres EXISTE partout. preuve de non r�
 
  Expliquez le rôle de `IFS=';' read -r`, de  `[[ "$login" == \#*` , de `open ssl rand` et  `umask 077`  ? Appliquez ensuite les quotas de l’étape 5 à tous les employés.
 
-`IFS=';' read -r`  : cette instruction dit au système de considérer ; comme séparateur pour savoir quelle partie de la ligne mettre dans la variable correspondante 
+`IFS=';' read -r`  : cette instruction dit au système de considérer ; comme séparateur pour savoir quelle partie de la ligne mettre dans la variable correspondante
 
- `[[ "$login" == \#*`  vérifie si  la ligne commence par # 
+ `[[ "$login" == \#*`  vérifie si  la ligne commence par #
 
-`open ssl rand`  génère des octets  aléatoires 
+`open ssl rand`  génère des octets  aléatoires
 
   `umask 077`   : umask par défaut pour les fichier crées par le script , pour permettre au root seul de les lire
 
@@ -387,8 +391,8 @@ script :
 
 ```bash
 #!/bin/bash
-## sauvegarde.sh - archive /srv/data (ACL comprises) avec rotation
-## Code de retour : 0 = sauvegarde réussie, 1 = échec
+# sauvegarde.sh - archive /srv/data (ACL comprises) avec rotation
+# Code de retour : 0 = sauvegarde réussie, 1 = échec
 
 SOURCE=/srv/data
 DEST=/var/backups/agence
@@ -406,7 +410,7 @@ else
     exit 1
 fi
 
-## Rotation : supprime les archives de plus de $GARDER jours
+# Rotation : supprime les archives de plus de $GARDER jours
 find "$DEST" -name 'data_*.tar.gz' -mtime +"$GARDER" -print -delete
 
 exit 0
@@ -414,9 +418,9 @@ exit 0
 
 dirname  “$SOURCE” = dossier parent  de source —> /srv
 
-basename  “$SOURCE” = dernier élement du chemin —> data 
+basename  “$SOURCE” = dernier élement du chemin —> data
 
-`--acl` inclu les ACL POSIX pour qu’il ne disparaîssent pas à la décompression 
+`--acl` inclu les ACL POSIX pour qu’il ne disparaîssent pas à la décompression
 
  `-print`  Afficher le chemin de l’archive supprimée
 
@@ -450,9 +454,9 @@ La fausse archive a bel et bien été supprimée des backups
 
 ![Lot B — preuve image-3.png](/images/projects/linux/projet-synthese-linux-lot-b/image-3.png)
 
-Les ACL sont exactement les même après la décompresssion 
+Les ACL sont exactement les même après la décompresssion
 
-Point de contrôle 
+Point de contrôle
 
 | Vérification | Commande | Résultat attendu | OK ? |
 | --- | --- | --- | --- |
@@ -473,11 +477,11 @@ Point de contrôle
  Créez le script de page d’état du serveur, puis planifiez la sauvegarde chaque
 nuit à 23 h 30 et la page d’état toutes les 5 minutes.
 
-script : 
+script :
 
 ```bash
 #!/bin/bash
-## etat_serveur.sh - page publiée sur http://suivi.tingis.internal/etat.html (étape 11)
+# etat_serveur.sh - page publiée sur http://suivi.tingis.internal/etat.html (étape 11)
 
 PAGE=/var/www/suivi/etat.html
 
@@ -514,7 +518,7 @@ pour lister les tâches
 suivante, vérifiez le résultat, puis supprimez la ligne. Pourquoi etat_serveur.sh écrit-il dans un fichier
 .tmp avant de le renommer ?
 
-Ajout de la ligne 
+Ajout de la ligne
 
 ![Lot B — preuve 23.png](/images/projects/linux/projet-synthese-linux-lot-b/23.png)
 
@@ -569,9 +573,9 @@ Résultat attendu : `no crontab for karim`. Ce message est normal : karim a le d
 sudo chmod 640 /etc/cron.allow
 ```
 
-Mettre la permission pour permettre qu’au root de modifier le fichier 
+Mettre la permission pour permettre qu’au root de modifier le fichier
 
-point de contrôle 
+point de contrôle
 
 | Vérification | Commande | Résultat attendu | OK ? |
 | --- | --- | --- | --- |
