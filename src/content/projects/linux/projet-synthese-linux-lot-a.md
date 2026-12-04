@@ -2,7 +2,7 @@
 title: "Projet de synthèse Linux — Lot A"
 description: "Mise en service du socle d’un serveur de PME sous Ubuntu Server : réseau fixe, stockage ext4, comptes, permissions ACL et quotas disque."
 date: 2026-12-04
-status: WIP
+status: Active
 featured: true
 stack: ["Ubuntu Server 24.04", "Netplan", "ext4", "ACL POSIX", "Quotas"]
 ---
@@ -64,7 +64,7 @@ par l’ICANN aux réseaux privés).
 | poste1 | Poste d’un employé : tests avec dig, curl, sftp, ssh et le navigateur | 192.168.20.50 |
 | kernel-lab | Clone de srv1 pour la compilation du noyau (étape 15, avancée) | 192.168.20.12 |
 
-**Le réseau est configurer en NAT**  
+**Le réseau est configurer en NAT**
 
 ## Étape 1. Réseau : des adresses fixes
 
@@ -140,7 +140,7 @@ L’adresse réseau: **Network:   192.168.20.0/24;**
 
 L’adresse de diffusion:  **Broadcast: 192.168.20.255**
 
-Nombre d’hôte possible : **Hosts/Net: 254** 
+Nombre d’hôte possible : **Hosts/Net: 254**
 
 Un serveur doit avoir une adresse fixe pour permettre aux autres services d’internet de pouvoir le joindre au même endroit , beaucoup de scripts sont configurés avec l’adresse du serveur en dur , donc si le serveur change d’adresse ne serais-ce qu’une seule fois , ces scripts tomberont en panne.
 
@@ -171,7 +171,7 @@ Le partitionnement crée une partition, ici `/dev/sdb1`, sur le disque `/dev/sdb
 
 Le formatage crée un système de fichiers ext4 sur `/dev/sdb1`. C’est cette structure qui permet à Linux d’organiser les fichiers, leurs répertoires et leurs métadonnées. Vérifiez toujours le périphérique ciblé avant de formater : cette opération peut effacer les données qui s’y trouvent.
 
-**Montage** 
+**Montage**
 
 ![Lot A — preuve 8.png](/images/projects/linux/projet-synthese-linux-lot-a/8.png)
 
@@ -193,28 +193,28 @@ Que signifient les deux derniers champs de la ligne fstab (0 et 2) ? Pourquoi la
 racine porte-t-elle la valeur 1 ?
 
 - Le champ Numero 5 —> (0)
-    
-    ancien flag indiquant si le système de fichiers doit être inclus dans une sauvegarde via l’outil `dump` 
-    
+
+    ancien flag indiquant si le système de fichiers doit être inclus dans une sauvegarde via l’outil `dump`
+
     0 —> ne pas inclure dans la sauvegarde (recommandé aujourd’hui)
-    
+
 - Le champ Numero 6 —> (2)
-    
+
     ordre de vérification (et non du montage) du système de fichiers par l’outil `fsck` au démarrage
-    
+
     - valeurs possibles
         - `0` → ne pas vérifier (`fsck` sauté)
         - `1` → vérifier en premier (pour la racine `/`)
         - `2` → vérifier après la racine
 
-La partion racine  a la valeur 1  car elle est la plus importante et dois être vérifiée en premier 
+La partion racine  a la valeur 1  car elle est la plus importante et dois être vérifiée en premier
 
 ### Question 2.3
 
  Créez un fichier dans /srv/data, affichez son inode (ls -li), puis créez un lien physique et
 un lien symbolique vers lui. Comparez les numéros d’inode et le compteur de liens. Expliquez.
 
-**création du fichier `file` et des liens** 
+**création du fichier `file` et des liens**
 
 lien physique  `sudo ln /srv/data/file  /srv/data/pfile`
 
@@ -222,13 +222,13 @@ lien physique  `sudo ln /srv/data/file  /srv/data/pfile`
 
 ![Lot A — preuve 10.png](/images/projects/linux/projet-synthese-linux-lot-a/10.png)
 
-**Comparaisons** 
+**Comparaisons**
 
 ![Lot A — preuve 11.png](/images/projects/linux/projet-synthese-linux-lot-a/11.png)
 
-`pfile` et `file` ont le meme numéro d’inode , c’est la preuve que `pfile`  c’est un lien physique de file ,  c’est exactement  le  deuxième nom du même fichier réel  c’est pour cela que `le compteur d’inode` s’est incrémenté de 1 
+`pfile` et `file` ont le meme numéro d’inode , c’est la preuve que `pfile`  c’est un lien physique de file ,  c’est exactement  le  deuxième nom du même fichier réel  c’est pour cela que `le compteur d’inode` s’est incrémenté de 1
 
-`sfile` (lien symbolique) , lui est un fichier carrément différent qui pointe seulement vers file c’est pour cela que son numéro d’inode est  différent  de celui de `file` 
+`sfile` (lien symbolique) , lui est un fichier carrément différent qui pointe seulement vers file c’est pour cela que son numéro d’inode est  différent  de celui de `file`
 
 ### Question 2.4
 
@@ -239,9 +239,9 @@ Combien d’inodes le système de fichiers peut-il contenir, et combien sont uti
 
 Le système  de fichier peut contenir jusqu’a `262144`  inodes
 
-Un disque est plein alors qu’il reste encore  de l’espace  car le nombre d’inode est saturé  
+Un disque est plein alors qu’il reste encore  de l’espace  car le nombre d’inode est saturé
 
-**Point  de contrôle étape 2** 
+**Point  de contrôle étape 2**
 
 | Vérification | Commande | Résultat attendu | OK ? |
 | --- | --- | --- | --- |
@@ -315,7 +315,7 @@ sudo chage -l salma | head -2
 
 ![Lot A — preuve 16.png](/images/projects/linux/projet-synthese-linux-lot-a/16.png)
 
-password must be change s’affiche —> l’utilisateur doit changer son motdpass à la prochaine connexion 
+password must be change s’affiche —> l’utilisateur doit changer son motdpass à la prochaine connexion
 
 ```bash
 ls -a /home/salma
@@ -323,7 +323,7 @@ ls -a /home/salma
 
 ![Lot A — preuve 17.png](/images/projects/linux/projet-synthese-linux-lot-a/17.png)
 
-**On voit bien LISEZMOI.txt dans son home** 
+**On voit bien LISEZMOI.txt dans son home**
 
 ### Question 3.2
 
@@ -336,7 +336,7 @@ sudo grep salma /etc/shadow
 
 ![Lot A — preuve 18.png](/images/projects/linux/projet-synthese-linux-lot-a/18.png)
 
-L ‘algorithme utilisé est du `yescrypt`   car $y$ : identifiant d’algorithme yescrypt 
+L ‘algorithme utilisé est du `yescrypt`   car $y$ : identifiant d’algorithme yescrypt
 
 La structure se lit ainsi :
 
@@ -345,15 +345,15 @@ La structure se lit ainsi :
 - `$JovENtMnmvv...` : le sel  aléatoire
 - `$LlCcsLB6yM1bk...` : le hash du mot de passe
 
-Champs d’expiration: 
+Champs d’expiration:
 
 `:0:0:90:7:::`
 
 - `0` : dernier changement = 0, donc changement de mot de passe **obligatoire à la première connexion** (c’est l’effet de `chage -d 0`)
 
-![Lot A — preuve image.png](/images/projects/linux/projet-synthese-linux-lot-a/image.png)
+![Lot A — preuve image-1.png](/images/projects/linux/projet-synthese-linux-lot-a/image-1.png)
 
-Le changement à été fait par nous  si non nous n’aurions pas pu lister le home 
+Le changement à été fait par nous  si non nous n’aurions pas pu lister le home
 
 - `0` : durée minimale avant un nouveau changement
 - `90` : durée maximale de validité (`M 90`)
@@ -365,9 +365,9 @@ Le changement à été fait par nous  si non nous n’aurions pas pu lister le h
  Quelle est la différence entre le groupe principal et les groupes secondaires de salma ?
 Pourquoi un groupe « salma » a-t-il été créé automatiquement ?
 
-![Lot A — preuve image-1.png](/images/projects/linux/projet-synthese-linux-lot-a/image-1.png)
+![Lot A — preuve image-2.png](/images/projects/linux/projet-synthese-linux-lot-a/image-2.png)
 
-**Le gid=** dans  `id salma`  est l’identifiant du **group principal** de salma , enrégistré dans /etc/passwd,  il est attribué aux fichiers que salma crée . par exemple un  `touch fichier` donnera `salma:salma` 
+**Le gid=** dans  `id salma`  est l’identifiant du **group principal** de salma , enrégistré dans /etc/passwd,  il est attribué aux fichiers que salma crée . par exemple un  `touch fichier` donnera `salma:salma`
 
 **Groupes secondaires** : ce sont ceux listés après `groups=` et passés avec l’option `-G` dans `useradd` (ici `compta` et `personnel`). Ils sont enregistrés dans `/etc/group`. Ils donnent à salma des **droits d’accès** supplémentaires, par exemple entrer dans `/srv/data/compta` même si ce dernier n’est pas encore crée  mais ils ne servent pas de groupe propriétaire par défaut.
 
@@ -407,9 +407,9 @@ quelquechose du genre :
 | Modèle `/etc/skel` | `ls /home/salma` | `LISEZMOI.txt` présent | OK |
 | Changement imposé | `sudo chage -l salma` | « password must be changed » | OK |
 
-![Lot A — preuve image-2.png](/images/projects/linux/projet-synthese-linux-lot-a/image-2.png)
+![Lot A — preuve image-3.png](/images/projects/linux/projet-synthese-linux-lot-a/image-3.png)
 
- password must be changed n’apparaît pas car on a eu a se connecter dans le compte de salma 
+ password must be changed n’apparaît pas car on a eu a se connecter dans le compte de salma
 
 ## Étape 4. Les dossiers de service et les droits
 
@@ -433,7 +433,7 @@ for d in direction compta exploitation; do
 done
 ```
 
-La boucle applique les mêmes réglages aux trois dossiers de service. `chown` attribue chaque dossier à `root` et au groupe correspondant ; `chmod 2770` donne les droits de lecture, écriture et traversée au propriétaire et au groupe, aucun droit aux autres, 
+La boucle applique les mêmes réglages aux trois dossiers de service. `chown` attribue chaque dossier à `root` et au groupe correspondant ; `chmod 2770` donne les droits de lecture, écriture et traversée au propriétaire et au groupe, aucun droit aux autres,
 
 et le bit setgid fait hériter aux nouveaux fichiers le groupe du dossier.
 
@@ -478,12 +478,12 @@ Cette commande ajoute une ACL **par défaut** sur `/srv/data/compta`. Elle fait 
 Elle se combine avec le SGID (`2770`) : le SGID fait hériter du **groupe** `compta`, et l’ACL par défaut fait hériter des **droits** du groupe.
 
 ```bash
-ls -ld /srv/data/* 
+ls -ld /srv/data/*
 ```
 
 Cette commande affiche les permissions et propriétaires des dossiers de service et du dossier commun.
 
-![Lot A — preuve image-3.png](/images/projects/linux/projet-synthese-linux-lot-a/image-3.png)
+![Lot A — preuve image-4.png](/images/projects/linux/projet-synthese-linux-lot-a/image-4.png)
 
 ```bash
 getfacl /srv/data/compta
@@ -500,7 +500,7 @@ Question 4.2
  Traduisez en français la politique appliquée à chaque dossier : qui peut lire, écrire,
 supprimer ? Que signifient le s et le T dans drwxrws--T ?
 
-![Lot A — preuve image-4.png](/images/projects/linux/projet-synthese-linux-lot-a/image-4.png)
+![Lot A — preuve image-5.png](/images/projects/linux/projet-synthese-linux-lot-a/image-5.png)
 
 **Politique par dossier**
 
@@ -662,15 +662,15 @@ sudo quotatool -g exploitation -bq 500M -l 600M /srv/data
 Prouvez la hard limit : `sudo -u salma dd if=/dev/zero of=/srv/data/compta/gros bs=1M
 count=300`. Que répond `dd` ? Affichez `sudo quota -s -u salma` : que signifient l’astérisque et la colonne grace ? Supprimez ensuite le fichier.
 
-Création de gros fichier pour le test 
+Création de gros fichier pour le test
 
 ![Lot A — preuve 31.png](/images/projects/linux/projet-synthese-linux-lot-a/31.png)
 
 **dd** répond  :   `Disk quota exceeded`   on a dépasser la hard limite d’utilisation de l’espace disk pour salam qui était de 250 M , et que 250 M on seulement été écrit sur le disque
 
-L’astérisque  signifie que  salma a dépassé sa `limite souple` de 200M 
+L’astérisque  signifie que  salma a dépassé sa `limite souple` de 200M
 
-La colonne grace indique la période de grace restant: 
+La colonne grace indique la période de grace restant:
 le temps pendant lequel salma peut rester au-dessus de la limite souple (200M) sans être bloquée. Elle n’apparaît que lorsque la limite souple est dépassée. Ici il reste `6days`. La valeur par défaut est de 7 jours, d’où le chiffre proche.
 
 `Question 5.4`
