@@ -2,7 +2,7 @@
 title: "Linux Capstone Project — Part B"
 description: "Hardening and automation for an Ubuntu server: PAM, account locking, SSH, Bash scripts, backups and scheduling with cron and at."
 date: 2026-12-04
-status: WIP
+status: Active
 featured: false
 stack: ["PAM", "SSH", "Bash", "Cron", "Backups"]
 ---

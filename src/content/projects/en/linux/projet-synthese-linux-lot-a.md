@@ -2,7 +2,7 @@
 title: "Linux Capstone Project — Part A"
 description: "Building the foundation of an Ubuntu Server for a small business: static networking, ext4 storage, accounts, ACL permissions and disk quotas."
 date: 2026-12-04
-status: WIP
+status: Active
 featured: true
 stack: ["Ubuntu Server 24.04", "Netplan", "ext4", "POSIX ACLs", "Quotas"]
 ---

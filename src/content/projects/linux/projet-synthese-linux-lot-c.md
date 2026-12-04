@@ -2,7 +2,7 @@
 title: "Projet de synthèse Linux — Lot C"
 description: "Déploiement des services réseau de l’agence : DNS BIND9 maître et secondaire, dépôt SFTP cloisonné, virtual hosts Apache et intranet HTTPS."
 date: 2026-12-04
-status: WIP
+status: Active
 featured: false
 stack: ["BIND9", "DNS", "SFTP", "Apache", "HTTPS"]
 ---
@@ -71,7 +71,7 @@ suivi    IN CNAME  srv1
 sftp     IN CNAME  srv1
 ```
 
-@ designe la Zone elle même c’est à dire `admin.tingis.interna` 
+@ designe la Zone elle même c’est à dire `admin.tingis.interna`
 
 Le **serial** est le numéro de version d'une zone DNS. C'est le premier nombre du bloc SOA :
 
@@ -150,7 +150,7 @@ sudo systemctl restart named
 
 ![Lot C — preuve 1.png](/images/projects/linux/projet-synthese-linux-lot-c/1.png)
 
-Nous avons fait un petit teste vers la fin  où nous avons  fait  interroger le serveur maître sur lui même le nom  correspondant a l’adresse `192.168.20.50` 
+Nous avons fait un petit teste vers la fin  où nous avons  fait  interroger le serveur maître sur lui même le nom  correspondant a l’adresse `192.168.20.50`
 
 ### Question 9.2 (guidée)
 
@@ -162,7 +162,7 @@ zone "tingis.internal" {
     masters { 192.168.20.10; };
     file "/var/cache/bind/db.tingis.internal";
 };
- 
+
 zone "20.168.192.in-addr.arpa" {
     type slave;
     masters { 192.168.20.10; };
@@ -178,11 +178,10 @@ Domaine DNS : `tingis.internal`Type : `slave`Serveur maître : `192.168.20.10`Fi
 - Type : `slave`
 - Serveur maître : `192.168.20.10`
 - Fichier local de réplication :
-    
+
     ```
     /var/cache/bind/db.tingis.internal
     ```
-    
 
 Lorsque le serveur DNS esclave démarre, il récupère automatiquement les enregistrements de la zone auprès du serveur maître `192.168.20.10` via un **transfert de zone (AXFR/IXFR)**.
 
@@ -195,9 +194,9 @@ Avec  `journalctl`  nous avons bien pu  vérifier que le transfert de zones a bi
 Configurez **poste1 (et srv1, srv2)** pour utiliser **srv1** puis **srv2** comme serveurs DNS, avec
 le domaine de recherche **tingis.interna**l, puis complétez le tableau depuis poste1.
 
-Editer  les fichiers de config réseau des trois machines 
+Editer  les fichiers de config réseau des trois machines
 
-sur srv1 et 2 : 
+sur srv1 et 2 :
 
 ```bash
 ls /etc/netplan/
@@ -263,7 +262,7 @@ OUI poste1 résout encore . dans un premier temps , il a demander le premier ser
  Combien de temps srv2 continuerait-il à répondre si srv1 restait arrêté ? Redémarrez
 named.
 
-`7 jours`  : c’est la valeur `expire` (`604800` secondes) du SOA de la zone. Tant que srv1 est injoignable, srv2 continue de répondre avec sa copie de la zone pendant 7 jours ; au-delà, il considère sa copie périmée et cesse de répondre. Les autres valeurs du SOA jouent aussi un rôle : `refresh` (3600 s) est la fréquence à laquelle srv2 vérifie le serial de srv1, et `retry` (900 s) le délai avant de réessayer si srv1 ne répond pas. 
+`7 jours`  : c’est la valeur `expire` (`604800` secondes) du SOA de la zone. Tant que srv1 est injoignable, srv2 continue de répondre avec sa copie de la zone pendant 7 jours ; au-delà, il considère sa copie périmée et cesse de répondre. Les autres valeurs du SOA jouent aussi un rôle : `refresh` (3600 s) est la fréquence à laquelle srv2 vérifie le serial de srv1, et `retry` (900 s) le délai avant de réessayer si srv1 ne répond pas.
 
 point de vérifcation
 
@@ -284,18 +283,23 @@ Question 10.1 (guidée)
 Créez le compte du partenaire, son dossier enfermé sur le disque des données,
 et la règle SSH correspondante.
 
+bash
+
 ```bash
 sudo groupadd sftpusers
 ```
 
 Crée un groupe réservé aux comptes SFTP. La règle SSH s'applique à ce groupe, ce qui permet d'ajouter d'autres partenaires plus tard.
 
+bash
+
 ```bash
-sudo useradd -M -d /depot -s /usr/sbin/nologin -G sftpusers partenaire
-sudo passwd partenaire
+sudo useradd -M -d /depot -s /usr/sbin/nologin -G sftpusers partenairesudo passwd partenaire
 ```
 
 Crée le compte `partenaire`. `-M` : pas de dossier personnel créé. `-d /depot` : son répertoire d'accueil, vu depuis la cage (donc `/depot` dans son monde). `-s /usr/sbin/nologin` : aucun shell. `-G sftpusers` : il rejoint le groupe. Choisissez ensuite un mot de passe (le sujet propose `Depot-Tanger-26`).
+
+bash
 
 ```bash
 sudo mkdir -p /srv/data/sftp/partenaire/depot
@@ -309,7 +313,7 @@ Crée l'arborescence réelle, avec deux niveaux de droits :
 - les dossiers `sftp` et `partenaire` appartiennent à **root**, en `755` (personne d'autre ne peut y écrire) ;
 - le sous-dossier `depot` appartient au **partenaire**, qui peut y écrire.
 
-La règle vient de `ChrootDirectory` : le dossier d'enfermement et **tous ses parents** doivent appartenir à root et n'être modifiables par personne d'autre. Sinon SSH refuse la connexion. 
+La règle vient de `ChrootDirectory` : le dossier d'enfermement et **tous ses parents** doivent appartenir à root et n'être modifiables par personne d'autre. Sinon SSH refuse la connexion.
 
 ```bash
 sudo nano /etc/ssh/sshd_config.d/20-sftp.conf
@@ -325,6 +329,8 @@ Match Group sftpusers
 
 À écrire dans `/etc/ssh/sshd_config.d/20-sftp.conf`. Cette règle ne s'applique qu'aux membres de `sftpusers`. `%u` est remplacé par le nom de l'utilisateur, donc `/srv/data/sftp/partenaire`. `ForceCommand internal-sftp` ne lui laisse que le transfert de fichiers, et les deux dernières lignes bloquent les tunnels réseau et l'affichage graphique.
 
+bash
+
 ```bash
 sudo sshd -t && sudo systemctl restart ssh
 sudo quotatool -u partenaire -bq 400M -l 500M /srv/data
@@ -338,13 +344,13 @@ Depuis poste1, vérifiez les quatre critères et notez la preuve de chacun :
 
 **Préparation sur poste1**
 
-Créer sur poste1 le fichier a put plus tard 
+Créer sur poste1 le fichier a put plus tard
 
 ```bash
 echo "Bon de livraison 001" > bon_livraison.txt
 ```
 
-**(1) sftp partenaire@sftp.tingis.internal arrive dans /depot ;** 
+**(1) sftp partenaire@sftp.tingis.internal arrive dans /depot ;**
 
 ![Lot C — preuve 6.png](/images/projects/linux/projet-synthese-linux-lot-c/6.png)
 
@@ -358,7 +364,7 @@ put  pout téleverser un fichier sur le serveur , et get pour télecharger .
 
 ![Lot C — preuve 8.png](/images/projects/linux/projet-synthese-linux-lot-c/8.png)
 
-un put  refusée à la racine   prouve l’encloisonnement 
+un put  refusée à la racine   prouve l’encloisonnement
 
  **(4) ssh partenaire@sftp.tingis.internal répond « This service allows sftp connections only ».**
 
@@ -380,7 +386,7 @@ Le dépôt est sur `/srv/data` car c'est la seule partition où les quotas sont 
 
 `ChrootDirectory` exige que le dossier d'enfermement et ses parents appartiennent à root et ne soient pas modifiables par d'autres, sinon sshd refuse la connexion et le partenaire pourrait manipuler sa cage. Seul `depot` appartient au partenaire : c'est le seul endroit où il peut écrire.
 
-Point de verification 
+Point de verification
 
 | Vérification | Commande | Résultat attendu | OK ? |
 | --- | --- | --- | --- |
@@ -397,31 +403,37 @@ Un seul serveur Apache sur srv1 doit servir deux sites différents, avec des **v
 
 **1. Installer Apache et créer les pages**
 
+bash
+
 ```bash
 sudo apt install -y apache2
 sudo mkdir -p /var/www/intranet
 echo '<h1>Intranet Tingis Transport</h1>' | sudo tee /var/www/intranet/index.html
-echo "<h1>Suivi</h1><a href='etat.html'>État du serveur</a>" | sudo tee /var/www/suivi/index.html
+echo '<h1>Suivi</h1><a href="etat.html">État du serveur</a>' | sudo tee /var/www/suivi/index.html
 ```
 
 Le dossier `/var/www/suivi` existe déjà, car il a été créé à l'étape 8 pour la page d'état. La page `index.html` de `suivi` contient un lien vers `etat.html`, que `etat_serveur.sh` régénère toutes les 5 minutes.
 
 **2. Le site intranet**
 
+bash
+
 ```bash
 sudo nano /etc/apache2/sites-available/intranet.conf
 ```
 
+apache
+
 ```bash
-<VirtualHost *:80>    
+<VirtualHost *:80>
 	ServerName   intranet.tingis.internal
-	DocumentRoot /var/www/intranet 
-	   <Directory /var/www/intranet> 
-		   Options -Indexes        
-		   AllowOverride None        
-		   Require all granted    
+	DocumentRoot /var/www/intranet
+	   <Directory /var/www/intranet>
+		   Options -Indexes
+		   AllowOverride None
+		   Require all granted
 		 </Directory>
-	ErrorLog  ${APACHE_LOG_DIR}/intranet_error.log    
+	ErrorLog  ${APACHE_LOG_DIR}/intranet_error.log
 	CustomLog ${APACHE_LOG_DIR}/intranet_access.log combined
 </VirtualHost>
 ```
@@ -437,6 +449,8 @@ sudo nano /etc/apache2/sites-available/intranet.conf
 | `ErrorLog` / `CustomLog` | journaux séparés pour ce site |
 
 **3. Le site suivi, copié depuis intranet**
+
+bash
 
 ```bash
 sed 's/intranet/suivi/g' /etc/apache2/sites-available/intranet.conf | sudo tee /etc/apache2/sites-available/suivi.conf
@@ -459,7 +473,7 @@ sudo apache2ctl configtest && sudo systemctl reload apache2
 
 Petits tests:
 
-Consultation de  suivis.tangis.internal 
+Consultation de  suivis.tangis.internal
 
 ![Lot C — preuve 11.png](/images/projects/linux/projet-synthese-linux-lot-c/11.png)
 
@@ -475,10 +489,9 @@ masquez la version d’Apache.
 **1. Activer SSL et créer un certificat auto-signé**
 
 ```bash
-sudo a2enmod ssl
-sudo openssl req -x509 -nodes -days 365 -newkey rsa:2048 \
+sudo a2enmod sslsudo openssl req -x509 -nodes -days 365 -newkey rsa:2048 \
 -keyout /etc/ssl/private/intranet.key -out /etc/ssl/certs/intranet.crt \
--subj "/CN=intranet.tingis.internal" \    
+-subj "/CN=intranet.tingis.internal" \
 -addext "subjectAltName=DNS:intranet.tingis.internal"
 ```
 
@@ -491,32 +504,36 @@ Il est **auto-signé** : aucune autorité ne l'a validé. Les navigateurs affich
 
 **2. La zone `/admin` et son mot de passe**
 
+bash
+
 ```bash
-sudo mkdir -p /var/www/intranet/admin
-echo '<h1>Administration</h1>' | sudo tee /var/www/intranet/admin/index.html
-sudo htpasswd -c /etc/apache2/.htpasswd elamrani
+sudo mkdir /var/www/intranet/adminecho '<h1>Administration</h1>' | sudo tee /var/www/intranet/admin/index.htmlsudo htpasswd -c /etc/apache2/.htpasswd elamrani
 ```
 
 `htpasswd` demande un mot de passe pour `elamrani` et l'enregistre haché dans `/etc/apache2/.htpasswd`. Le `-c` crée le fichier : pour ajouter un autre utilisateur plus tard, **ne le remettez pas**, sinon le fichier est écrasé.
 
 **3. Le site HTTPS**
 
+bash
+
 ```bash
 sudo nano /etc/apache2/sites-available/intranet-ssl.conf
 ```
 
+apache
+
 ```bash
-<VirtualHost *:443>    
-		ServerName   intranet.tingis.internal    
-		DocumentRoot /var/www/intranet    
-		SSLEngine on    
-		SSLCertificateFile    /etc/ssl/certs/intranet.crt    
-		SSLCertificateKeyFile /etc/ssl/private/intranet.key    
-			<Directory /var/www/intranet/admin>        
-				AuthType Basic        
-				AuthName "Zone reservee"        
-				AuthUserFile /etc/apache2/.htpasswd        
-				Require valid-user    
+<VirtualHost *:443>
+		ServerName   intranet.tingis.internal
+		DocumentRoot /var/www/intranet
+		SSLEngine on
+		SSLCertificateFile    /etc/ssl/certs/intranet.crt
+		SSLCertificateKeyFile /etc/ssl/private/intranet.key
+			<Directory /var/www/intranet/admin>
+				AuthType Basic
+				AuthName "Zone reservee"
+				AuthUserFile /etc/apache2/.htpasswd
+				Require valid-user
 			</Directory>
 </VirtualHost>
 ```
@@ -526,11 +543,15 @@ sudo nano /etc/apache2/sites-available/intranet-ssl.conf
 
 **4. Rediriger HTTP vers HTTPS**
 
+bash
+
 ```bash
 sudo nano /etc/apache2/sites-available/intranet.conf
 ```
 
 Ajoutez dans le bloc `*:80` :
+
+apache
 
 ```
     Redirect permanent / https://intranet.tingis.internal/
@@ -540,6 +561,8 @@ Tapez bien `https://` normalement : le `https\://` du sujet est un artefact de c
 
 **5. Masquer la version d'Apache**
 
+bash
+
 ```bash
 sudo sed -i 's/^ServerTokens OS/ServerTokens Prod/; s/^ServerSignature On/ServerSignature Off/' /etc/apache2/conf-available/security.conf
 ```
@@ -547,6 +570,8 @@ sudo sed -i 's/^ServerTokens OS/ServerTokens Prod/; s/^ServerSignature On/Server
 `ServerTokens Prod` réduit l'en-tête `Server:` à `Apache` (sans version ni système). `ServerSignature Off` retire la ligne de signature des pages d'erreur. Cela limite les informations utiles à un attaquant.
 
 **6. Activer et recharger**
+
+bash
 
 ```bash
 sudo a2ensite intranet-ssl && sudo apache2ctl configtest && sudo systemctl reload apache2
@@ -591,11 +616,9 @@ l’explique ?
 
 ![Lot C — preuve 13.png](/images/projects/linux/projet-synthese-linux-lot-c/13.png)
 
- 
-
 ![Lot C — preuve 14.png](/images/projects/linux/projet-synthese-linux-lot-c/14.png)
 
-Ce qui a changé c’est l’uptime ( Commande du script etat_serveur.sh à la ligne  `echo "<p>Allumé depuis : $(uptime -p)</p>”` )   qui en est la cause 
+Ce qui a changé c’est l’uptime ( Commande du script etat_serveur.sh à la ligne  `echo "<p>Allumé depuis : $(uptime -p)</p>”` )   qui en est la cause
 
 Dans /var/log/apache2/suivi_access.log, nommez les champs d’une ligne. Provoquez un 404
 et retrouvez-le.
@@ -604,7 +627,7 @@ et retrouvez-le.
 cat /var/log/apache2/suivi_access.log
 ```
 
-exemple de ligne 
+exemple de ligne
 
 ```bash
 192.168.20.50 - - [22/Nov/2026:19:51:45 +0000] "GET / HTTP/1.1" 200 337 "-" "Mozilla/5.0 (X11; Linux x86_64; rv:140.0) Gecko/20100101 Firefox/140.0"
@@ -627,7 +650,7 @@ exemple de ligne
 192.168.20.50 - - [22/Nov/2026:21:14:48 +0000] "GET /xxxx HTTP/1.1" 404 397 "-" "Mozilla/5.0 (X11; Linux x86_64; rv:140.0) Gecko/20100101 Firefox/140.0"
 ```
 
-Point de contrôle 
+Point de contrôle
 
 | Vérification | Commande | Résultat attendu | OK ? |
 | --- | --- | --- | --- |
