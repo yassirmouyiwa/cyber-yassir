@@ -1,17 +1,18 @@
-/* Security field journal — independent visual system */
+/* Security field journal — creamy, tactile visual system */
 :root {
-  --bg: #0b0e0c; --surface: #111612; --surface-hover: #171e18;
-  --border: #293129; --border-strong: #414c41; --text: #edf0e8;
-  --text-muted: #a1aaa0; --text-faint: #6f796f; --accent: #c7f36b;
-  --accent-soft: rgba(199, 243, 107, .09); --cyan: #65d9ce;
-  --success: #c7f36b; --warning: #efb96b; --danger: #f18474;
-  --radius: 2px; --radius-sm: 2px; --radius-lg: 2px; --measure: 70ch;
-  --shadow-soft: 0 24px 70px rgba(0, 0, 0, .25);
+  --bg: #f5eddc; --surface: #fffaf0; --surface-hover: #f0e2c9;
+  --border: #ddccad; --border-strong: #7b644b; --text: #352b22;
+  --text-muted: #635242; --text-faint: #725f4b; --accent: #9b472a;
+  --accent-soft: rgba(155, 71, 42, .12); --cyan: #5e7e70;
+  --success: #56704a; --warning: #92551d; --danger: #a34739;
+  --radius: 22px; --radius-sm: 12px; --radius-lg: 30px; --measure: 70ch;
+  --shadow-soft: 0 24px 55px -30px rgba(77, 55, 32, .45);
+  --shadow-chunky: 6px 6px 0 var(--border);
 }
-html { scroll-behavior: smooth; scrollbar-color: var(--border-strong) var(--bg); }
-body { background: radial-gradient(ellipse at 80% -10%, rgba(101,217,206,.045), transparent 38%), var(--bg); color: var(--text); font-family: var(--font-sans); font-size: 16px; }
-body::before { background-image: linear-gradient(rgba(199,243,107,.018) 1px,transparent 1px),linear-gradient(90deg,rgba(199,243,107,.018) 1px,transparent 1px); background-size: 64px 64px; opacity: 1; mix-blend-mode: normal; }
-h1,h2,h3,h4 { font-family: var(--font-sans); font-weight: 500; letter-spacing: -.045em; }
+html { scroll-behavior: smooth; scrollbar-color: var(--border-strong) var(--bg); color-scheme: light; }
+body { background: radial-gradient(ellipse at 80% -10%, rgba(155,71,42,.09), transparent 38%), var(--bg); color: var(--text); font-family: var(--font-sans); font-size: 16px; }
+body::before { background-image: linear-gradient(rgba(155,71,42,.035) 1px,transparent 1px),linear-gradient(90deg,rgba(155,71,42,.035) 1px,transparent 1px); background-size: 64px 64px; opacity: 1; mix-blend-mode: normal; }
+h1,h2,h3,h4 { font-family: var(--font-sans); font-weight: 600; letter-spacing: -.045em; }
 a,a:hover { text-decoration: none; }
 button,input,select { font: inherit; }
 [hidden] { display: none !important; }
