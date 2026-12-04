@@ -9,7 +9,7 @@ const fr = getLocale(Astro.url) === 'fr';
   <div class="graph-canvas">
     <svg viewBox="0 0 520 310" role="img" aria-label={fr ? "Chaîne d'attaque d'un laboratoire" : 'Lab attack chain'}>
       <defs>
-        <linearGradient id="pathGlow" x1="0" x2="1"><stop offset="0" stop-color="#657066"/><stop offset=".5" stop-color="#c7f36b"/><stop offset="1" stop-color="#65d9ce"/></linearGradient>
+        <linearGradient id="pathGlow" x1="0" x2="1"><stop offset="0" stop-color="var(--border-strong)"/><stop offset=".5" stop-color="var(--accent)"/><stop offset="1" stop-color="var(--cyan)"/></linearGradient>
         <filter id="glow"><feGaussianBlur stdDeviation="4" result="blur"/><feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
       </defs>
       <g class="graph-grid" stroke="currentColor" stroke-width=".5" opacity=".16">
@@ -21,7 +21,7 @@ const fr = getLocale(Astro.url) === 'fr';
       <g class="graph-node node-one" transform="translate(62 208)"><circle r="22" class="node-ring"/><circle r="5" class="node-core"/><text x="0" y="43" text-anchor="middle">RECON</text><text x="0" y="58" text-anchor="middle" class="node-sub">enumerate</text></g>
       <g class="graph-node node-two" transform="translate(185 92)"><circle r="22" class="node-ring"/><circle r="5" class="node-core"/><text x="0" y="-35" text-anchor="middle">FOOTHOLD</text><text x="0" y="-49" text-anchor="middle" class="node-sub">initial access</text></g>
       <g class="graph-node node-three" transform="translate(320 224)"><circle r="22" class="node-ring"/><circle r="5" class="node-core"/><text x="0" y="43" text-anchor="middle">PRIVESC</text><text x="0" y="58" text-anchor="middle" class="node-sub">escalate</text></g>
-      <g class="graph-node node-four" transform="translate(454 92)" filter="url(#glow)"><circle r="25" class="node-ring final"/><circle r="6" class="node-core final"/><path d="M-5 0l4 4 8-10" fill="none" stroke="#0b0e0c" stroke-width="2"/><text x="0" y="-38" text-anchor="middle">REPORT</text><text x="0" y="-52" text-anchor="middle" class="node-sub">document</text></g>
+      <g class="graph-node node-four" transform="translate(454 92)" filter="url(#glow)"><circle r="25" class="node-ring final"/><circle r="6" class="node-core final"/><path d="M-5 0l4 4 8-10" fill="none" stroke="#352b22" stroke-width="2"/><text x="0" y="-38" text-anchor="middle">REPORT</text><text x="0" y="-52" text-anchor="middle" class="node-sub">document</text></g>
     </svg>
     <span class="graph-coordinate coordinate-a">192.168.10.0/24</span><span class="graph-coordinate coordinate-b">CORP.LAB</span>
   </div>

@@ -11,20 +11,20 @@
 
 /* ── DESIGN TOKENS ────────────────────────────────────────── */
 :root {
-  /* palette — thème sombre unique, un seul accent */
-  --bg: #0d0d0f;
-  --surface: #16161a;
-  --surface-hover: #1c1c22;
-  --border: #26262c;
-  --border-strong: #33333b;
-  --text: #e8e8ea;
-  --text-muted: #9a9aa2;
-  --text-faint: #6b6b74;
-  --accent: #22d3ee;
-  --accent-soft: rgba(34, 211, 238, 0.14);
-  --danger: #f87171;
-  --warning: #fbbf24;
-  --success: #34d399;
+  /* palette crème partagée avec le système visuel du portfolio */
+  --bg: #f5eddc;
+  --surface: #fffaf0;
+  --surface-hover: #f0e2c9;
+  --border: #ddccad;
+  --border-strong: #7b644b;
+  --text: #352b22;
+  --text-muted: #635242;
+  --text-faint: #725f4b;
+  --accent: #9b472a;
+  --accent-soft: rgba(155, 71, 42, 0.12);
+  --danger: #a34739;
+  --warning: #92551d;
+  --success: #56704a;
 
   /* rayon UNIQUE réutilisé partout — pas d'exception */
   --radius: 12px;
@@ -99,7 +99,7 @@
     -webkit-text-size-adjust: 100%;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
-    color-scheme: dark;
+    color-scheme: light;
     scrollbar-color: var(--border-strong) transparent;
     background: var(--bg);
   }

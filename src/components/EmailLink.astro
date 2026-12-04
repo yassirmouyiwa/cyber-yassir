@@ -1,0 +1,18 @@
+---
+import { SITE } from '../config/site.ts';
+
+interface Props {
+  label?: string;
+  class?: string;
+  arrow?: boolean;
+}
+
+const { label = SITE.email, class: className, arrow = true } = Astro.props;
+---
+
+<!-- Cloudflare doit laisser cette adresse lisible et intacte. -->
+<!--email_off-->
+<a class={className} href={`mailto:${SITE.email}`}>
+  {label}{arrow && <span aria-hidden="true">↗</span>}
+</a>
+<!--/email_off-->

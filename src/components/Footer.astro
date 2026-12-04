@@ -1,6 +1,7 @@
 ---
 import { SITE } from '../config/site.ts';
 import SocialIcon from './SocialIcon.astro';
+import EmailLink from './EmailLink.astro';
 import { getLocale } from '../i18n/ui.ts';
 const locale = getLocale(Astro.url);
 const year = new Date().getFullYear();
@@ -11,7 +12,7 @@ const prefix = locale === 'en' ? '/en' : '';
     <div class="footer-top">
       <a href={locale === 'en' ? '/en/' : '/'} class="footer-signature">Y4551r<span>.</span></a>
       <p>{locale === 'fr' ? 'Notes offensives. Réflexes défensifs.' : 'Offensive notes. Defensive instincts.'}</p>
-      <a class="footer-mail" href={`mailto:${SITE.email}`}>{SITE.email}<span>↗</span></a>
+      <EmailLink class="footer-mail" />
     </div>
     <div class="footer-grid">
       <div><p class="footer-label">{locale === 'fr' ? 'Navigation' : 'Navigate'}</p><a href={`${prefix}/projects`}>{locale === 'fr' ? 'Projets' : 'Projects'}</a><a href={`${prefix}/writeups`}>Writeups</a><a href={`${prefix}/certifications`}>Certifications</a><a href={`${prefix}/now`}>Now</a></div>

@@ -33,6 +33,14 @@ export const PROJECT_CATEGORIES: readonly ProjectCategory[] = [
     },
   },
   {
+    slug: 'linux',
+    label: 'LINUX',
+    description: {
+      fr: 'Administration Linux : services, sécurité, automatisation et réseau.',
+      en: 'Linux administration: services, security, automation and networking.',
+    },
+  },
+  {
     slug: 'reseaux',
     label: 'RÉSEAUX',
     description: {
