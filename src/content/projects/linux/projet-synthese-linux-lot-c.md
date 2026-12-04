@@ -593,7 +593,7 @@ Question 11.3
 | **Redirection** | `curl -sI http://intranet.tingis.internal` | HTTP/1.1 `301 Moved Permanently`
 Date: Sun, 22 Nov 2026 20:34:13 GMT
 Server: Apache
-Location: ttps://intranet.tingis.internal/](https://intranet.tingis.internal/)
+Location: [https://intranet.tingis.internal/](https://intranet.tingis.internal/)
 Content-Type: text/html; charset=iso-8859-1
  | toute requête HTTP sur l'intranet est renvoyée en HTTPS (`Redirect permanent`) |
 | **HTTPS sans -k** | `curl https://intranet.tingis.internal/` | curl: (60) SSL certificate problem: self-signed certificate
