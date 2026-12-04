@@ -75,7 +75,7 @@ echo $?
 
 **Résultat  :** la capture déjà présente ci-dessous montre l’exécution du squelette et ses trois contrôles initiaux. Complétez ensuite le script avec les vérifications demandées.
 
-![Lot E — preuve 1.png](/images/projects/linux/projet-synthese-linux-lot-e/1.png)
+![Lot E — preuve 1.svg](/images/projects/linux/projet-synthese-linux-lot-e/1.svg)
 
 ### Question 16.2 — compléter le script
 
@@ -177,15 +177,15 @@ Lancez la recette dans les trois scénarios, conservez les rapports horodatés e
 
 **TEST 1 : Fonctionnement normal**
 
-![Lot E — preuve 2.png](/images/projects/linux/projet-synthese-linux-lot-e/2.png)
+![Lot E — preuve 2.svg](/images/projects/linux/projet-synthese-linux-lot-e/2.svg)
 
 **TEST 2 : Arrêt du serveur apache2**
 
-![Lot E — preuve 3.png](/images/projects/linux/projet-synthese-linux-lot-e/3.png)
+![Lot E — preuve 3.svg](/images/projects/linux/projet-synthese-linux-lot-e/3.svg)
 
 **TEST 3 : Arrêt du démon de surveillance du disque**
 
-![Lot E — preuve 4.png](/images/projects/linux/projet-synthese-linux-lot-e/4.png)
+![Lot E — preuve 4.svg](/images/projects/linux/projet-synthese-linux-lot-e/4.svg)
 
 Pourquoi le squelette n’utilise-t-il pas « { … } | tee rapport » pour tout le script ?
 
@@ -199,11 +199,11 @@ Complétez la grille avec Mme El Amrani. Pour chaque exigence, inscrivez la comm
 
 Tests consignés : `ip -br addr`, `ip route` et pings. Adresses prévues : srv1 `192.168.20.10`, srv2 `192.168.20.11`, poste1 `192.168.20.50`. Captures des pings présentes.
 
-![Lot E — preuve 25.png](/images/projects/linux/projet-synthese-linux-lot-e/25.png)
+![Lot E — preuve 25.svg](/images/projects/linux/projet-synthese-linux-lot-e/25.svg)
 
-![Lot E — preuve 24.png](/images/projects/linux/projet-synthese-linux-lot-e/24.png)
+![Lot E — preuve 24.svg](/images/projects/linux/projet-synthese-linux-lot-e/24.svg)
 
-![Lot E — preuve 23.png](/images/projects/linux/projet-synthese-linux-lot-e/23.png)
+![Lot E — preuve 23.svg](/images/projects/linux/projet-synthese-linux-lot-e/23.svg)
 
 ![Lot A — preuve 2.png](/images/projects/linux/projet-synthese-linux-lot-a/2.png)
 
@@ -313,43 +313,43 @@ Résultats consignés : le site suivi sert la page d’état ; l’intranet renv
 
 Le point de contrôle du rapport indique `tcp_syncookies=1` et `accept_redirects=0` après redémarrage. La version exacte affichée par `uname -r` n’est pas recopiée dans le texte.
 
-![Lot D — preuve 5.png](/images/projects/linux/projet-synthese-linux-lot-d/5.png)
+![Lot D — preuve 5.svg](/images/projects/linux/projet-synthese-linux-lot-d/5.svg)
 
-![Lot D — preuve 26.png](/images/projects/linux/projet-synthese-linux-lot-d/26.png)
+![Lot D — preuve 26.svg](/images/projects/linux/projet-synthese-linux-lot-d/26.svg)
 
 ### TT-13 — Surveillance
 
 Processus et ports relevés et surveillance du disk
 
-![Lot D — preuve 8.jpg](/images/projects/linux/projet-synthese-linux-lot-d/8.jpg)
+![Lot D — preuve 8.svg](/images/projects/linux/projet-synthese-linux-lot-d/8.svg)
 
-![Lot D — preuve 11.png](/images/projects/linux/projet-synthese-linux-lot-d/11.png)
+![Lot D — preuve 11.svg](/images/projects/linux/projet-synthese-linux-lot-d/11.svg)
 
 ### TT-14 — Délégation (RBAC)
 
 Les captures des essais de Karim, Nadia et Yassine sont présentes dans le rapport ; les résultats textuels n’étaient pas recopiés dans les lignes de test.
 
-![Lot D — preuve 19.png](/images/projects/linux/projet-synthese-linux-lot-d/19.png)
+![Lot D — preuve 19.svg](/images/projects/linux/projet-synthese-linux-lot-d/19.svg)
 
-![Lot D — preuve 20.png](/images/projects/linux/projet-synthese-linux-lot-d/20.png)
+![Lot D — preuve 20.svg](/images/projects/linux/projet-synthese-linux-lot-d/20.svg)
 
-![Lot D — preuve 21.png](/images/projects/linux/projet-synthese-linux-lot-d/21.png)
+![Lot D — preuve 21.svg](/images/projects/linux/projet-synthese-linux-lot-d/21.svg)
 
 ### TT-15 — Noyau personnalisé (avancé)
 
 installation du noyau avec personnalisation
 
-![Lot D — preuve 29.jpg](/images/projects/linux/projet-synthese-linux-lot-d/29.jpg)
+![Lot D — preuve 29.svg](/images/projects/linux/projet-synthese-linux-lot-d/29.svg)
 
 ### TT-16 — Recette
 
 Les captures des trois scénarios de recette sont reprises ci-dessous : fonctionnement normal, Apache arrêté, puis démon de surveillance arrêté. Les décomptes et codes de retour ne sont pas retranscrits dans le texte.
 
-![Lot E — preuve 2.png](/images/projects/linux/projet-synthese-linux-lot-e/2.png)
+![Lot E — preuve 2.svg](/images/projects/linux/projet-synthese-linux-lot-e/2.svg)
 
-![Lot E — preuve 3.png](/images/projects/linux/projet-synthese-linux-lot-e/3.png)
+![Lot E — preuve 3.svg](/images/projects/linux/projet-synthese-linux-lot-e/3.svg)
 
-![Lot E — preuve 4.png](/images/projects/linux/projet-synthese-linux-lot-e/4.png)
+![Lot E — preuve 4.svg](/images/projects/linux/projet-synthese-linux-lot-e/4.svg)
 
 ## Conclusion
 

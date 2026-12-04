@@ -351,7 +351,7 @@ Champs d’expiration:
 
 - `0` : dernier changement = 0, donc changement de mot de passe **obligatoire à la première connexion** (c’est l’effet de `chage -d 0`)
 
-![Lot A — preuve image-1.png](/images/projects/linux/projet-synthese-linux-lot-a/image-1.png)
+![Lot A — preuve image-1.svg](/images/projects/linux/projet-synthese-linux-lot-a/image-1.svg)
 
 Le changement à été fait par nous  si non nous n’aurions pas pu lister le home
 
@@ -365,7 +365,7 @@ Le changement à été fait par nous  si non nous n’aurions pas pu lister le h
  Quelle est la différence entre le groupe principal et les groupes secondaires de salma ?
 Pourquoi un groupe « salma » a-t-il été créé automatiquement ?
 
-![Lot A — preuve image-2.png](/images/projects/linux/projet-synthese-linux-lot-a/image-2.png)
+![Lot A — preuve image-2.svg](/images/projects/linux/projet-synthese-linux-lot-a/image-2.svg)
 
 **Le gid=** dans  `id salma`  est l’identifiant du **group principal** de salma , enrégistré dans /etc/passwd,  il est attribué aux fichiers que salma crée . par exemple un  `touch fichier` donnera `salma:salma`
 
@@ -407,7 +407,7 @@ quelquechose du genre :
 | Modèle `/etc/skel` | `ls /home/salma` | `LISEZMOI.txt` présent | OK |
 | Changement imposé | `sudo chage -l salma` | « password must be changed » | OK |
 
-![Lot A — preuve image-3.png](/images/projects/linux/projet-synthese-linux-lot-a/image-3.png)
+![Lot A — preuve image-3.svg](/images/projects/linux/projet-synthese-linux-lot-a/image-3.svg)
 
  password must be changed n’apparaît pas car on a eu a se connecter dans le compte de salma
 
@@ -483,7 +483,7 @@ ls -ld /srv/data/*
 
 Cette commande affiche les permissions et propriétaires des dossiers de service et du dossier commun.
 
-![Lot A — preuve image-4.png](/images/projects/linux/projet-synthese-linux-lot-a/image-4.png)
+![Lot A — preuve image-4.svg](/images/projects/linux/projet-synthese-linux-lot-a/image-4.svg)
 
 ```bash
 getfacl /srv/data/compta
@@ -500,7 +500,7 @@ Question 4.2
  Traduisez en français la politique appliquée à chaque dossier : qui peut lire, écrire,
 supprimer ? Que signifient le s et le T dans drwxrws--T ?
 
-![Lot A — preuve image-5.png](/images/projects/linux/projet-synthese-linux-lot-a/image-5.png)
+![Lot A — preuve image-5.svg](/images/projects/linux/projet-synthese-linux-lot-a/image-5.svg)
 
 **Politique par dossier**
 
@@ -698,4 +698,3 @@ Conséquences pour salma :
 | Options de montage | `findmnt -no OPTIONS /srv/data` | `usrquota,grpquota présents` | OK |
 | Fichiers de quotas | `ls /srv/data` | `aquota.user et aquota.group` | OK |
 | Quota de salma | `sudo quota -s -u salma` | `limites 200M et 250M` | OK |
-| Hard limit | `dd … count=300 (en tant que salma)` | `Disk quota exceeded` | OK |

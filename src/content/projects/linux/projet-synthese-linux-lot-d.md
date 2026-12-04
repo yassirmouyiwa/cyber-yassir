@@ -36,7 +36,7 @@ cat /proc/cmdline
 
 Décodez le numéro de version. Pourquoi `modinfo e1000` affiche-t-il un fichier `.ko` alors que `modinfo ext4` n’en affiche pas ? Pourquoi le support d’ext4 doit-il être intégré (`y`) ?
 
-![Lot D — preuve 5.png](/images/projects/linux/projet-synthese-linux-lot-d/5.png)
+![Lot D — preuve 5.svg](/images/projects/linux/projet-synthese-linux-lot-d/5.svg)
 
 ### Question 12.2 (guidée)
 
@@ -82,7 +82,7 @@ Combien d’appels sont comptés au total ? Pourquoi `ls` ne peut-il pas lire le
 | Réglage actif | `sysctl net.ipv4.tcp_syncookies` | valeur `1` | ☐ |
 | Persistance | redémarrer puis `sysctl net.ipv4.conf.all.accept_redirects` | valeur `0` | ☐ |
 
-![Lot D — preuve 26.png](/images/projects/linux/projet-synthese-linux-lot-d/26.png)
+![Lot D — preuve 26.svg](/images/projects/linux/projet-synthese-linux-lot-d/26.svg)
 
 ## Étape 13. Démons et surveillance (TT-13)
 
@@ -109,7 +109,7 @@ sudo ss -tulpn
 | `cron` |  |  |  |  |
 | `sshd` |  |  |  |  |
 
-![Lot D — preuve 8.jpg](/images/projects/linux/projet-synthese-linux-lot-d/8.jpg)
+![Lot D — preuve 8.svg](/images/projects/linux/projet-synthese-linux-lot-d/8.svg)
 
 ### Question 13.2 (guidée)
 
@@ -168,7 +168,7 @@ sudo systemctl enable --now tingis-disk
 journalctl -u tingis-disk -n 5
 ```
 
-![Lot D — preuve 11.png](/images/projects/linux/projet-synthese-linux-lot-d/11.png)
+![Lot D — preuve 11.svg](/images/projects/linux/projet-synthese-linux-lot-d/11.svg)
 
 ### Questions 13.3 et 13.4
 
@@ -291,11 +291,11 @@ Testez chaque rôle. Connectez-vous avec `su - <utilisateur>` pour que les nouve
 | `yassine` | `journalctl -u apache2 -n 5` | autorisé sans sudo |  |
 | `yassine` | `sudo crontab -l` | refusé |  |
 
-![Lot D — preuve 19.png](/images/projects/linux/projet-synthese-linux-lot-d/19.png)
+![Lot D — preuve 19.svg](/images/projects/linux/projet-synthese-linux-lot-d/19.svg)
 
-![Lot D — preuve 20.png](/images/projects/linux/projet-synthese-linux-lot-d/20.png)
+![Lot D — preuve 20.svg](/images/projects/linux/projet-synthese-linux-lot-d/20.svg)
 
-![Lot D — preuve 21.png](/images/projects/linux/projet-synthese-linux-lot-d/21.png)
+![Lot D — preuve 21.svg](/images/projects/linux/projet-synthese-linux-lot-d/21.svg)
 
 ### Questions 14.4 et 14.5
 
@@ -359,7 +359,7 @@ Après redémarrage :
 uname -r
 ```
 
-![Lot D — preuve 29.jpg](/images/projects/linux/projet-synthese-linux-lot-d/29.jpg)
+![Lot D — preuve 29.svg](/images/projects/linux/projet-synthese-linux-lot-d/29.svg)
 
 ### Question 15.2
 
