@@ -2,7 +2,7 @@
 title: "Linux Capstone Project — Part C"
 description: "Deploying business network services: primary and secondary BIND9 DNS, a jailed SFTP drop area, Apache virtual hosts and an HTTPS intranet."
 date: 2026-12-04
-status: WIP
+status: Active
 featured: false
 stack: ["BIND9", "DNS", "SFTP", "Apache", "HTTPS"]
 ---
